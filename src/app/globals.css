@@ -1,26 +1,153 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Light Theme — Clean Clinical & Healthcare Palette */
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border: #e2e8f0;
+
+  /* Primary: Medical Trust Blue (CTA, Buttons, Active Links) */
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --primary-soft: #e0f2fe;
+  --primary-foreground: #ffffff;
+
+  /* Secondary: Healthcare Teal (Doctor Badges, Slots, Accents) */
+  --secondary: #0d9488;
+  --secondary-hover: #0f766e;
+  --secondary-soft: #ccfbf1;
+  --secondary-foreground: #ffffff;
+
+  --muted-foreground: #64748b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-theme="light"]) {
+    --background: #090d16;
+    --foreground: #f1f5f9;
+    --surface: #111827;
+    --surface-muted: #1e293b;
+    --border: #1f2937;
+
+    --primary: #38bdf8;
+    --primary-hover: #0ea5e9;
+    --primary-soft: #0c4a6e;
+    --primary-foreground: #090d16;
+
+    --secondary: #2dd4bf;
+    --secondary-hover: #14b8a6;
+    --secondary-soft: #134e4a;
+    --secondary-foreground: #090d16;
+
+    --muted-foreground: #94a3b8;
+  }
+}
+
+:root.dark,
+[data-theme="dark"] {
+  --background: #090d16;
+  --foreground: #f1f5f9;
+  --surface: #111827;
+  --surface-muted: #1e293b;
+  --border: #1f2937;
+
+  --primary: #38bdf8;
+  --primary-hover: #0ea5e9;
+  --primary-soft: #0c4a6e;
+  --primary-foreground: #090d16;
+
+  --secondary: #2dd4bf;
+  --secondary-hover: #14b8a6;
+  --secondary-soft: #134e4a;
+  --secondary-foreground: #090d16;
+
+  --muted-foreground: #94a3b8;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted-foreground: var(--muted-foreground);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .app-container {
+    width: 100%;
+    max-width: 1280px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .app-container {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .app-container {
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+  }
+
+  /* Section vertical gap: p-10 (40px) -> sm: p-12 (48px) -> md: p-15 (60px) -> lg: 80px */
+  .section-gap {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .section-gap {
+      padding-top: 3rem;
+      padding-bottom: 3rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .section-gap {
+      padding-top: 3.75rem;
+      padding-bottom: 3.75rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .section-gap {
+      padding-top: 5rem;
+      padding-bottom: 5rem;
+    }
+  }
 }
