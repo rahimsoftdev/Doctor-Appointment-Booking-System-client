@@ -31,16 +31,16 @@ export default function HeroSection() {
             </div>
           </div>
 
-          {/* Right column: Doctor illustration image */}
+          {/* Right column: Real doctor portrait photo */}
           <div className="flex justify-center lg:col-span-6 lg:justify-end">
-            <div className="relative w-full max-w-md lg:max-w-lg">
+            <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-border bg-surface-muted shadow-sm lg:max-w-lg">
               <Image
-                src="/images/hero-doctor.svg"
-                alt="Friendly verified doctor illustration"
-                width={520}
-                height={480}
+                src="/images/hero-doctor.jpg"
+                alt="Verified medical doctor portrait"
+                width={900}
+                height={600}
                 priority
-                className="h-auto w-full object-contain"
+                className="h-auto w-full object-cover"
               />
             </div>
           </div>
