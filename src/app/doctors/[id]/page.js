@@ -7,9 +7,13 @@ export const metadata = {
     "View specialist details, chamber schedule, and book an available time slot online.",
 };
 
-export default async function DoctorDetailsPage({ params }) {
+// Awaits dynamic route params inside Suspense for Next.js 16 Cache Components
+async function DoctorDetailsLoader({ params }) {
   const { id } = await params;
+  return <DoctorDetailsClient doctorId={id} />;
+}
 
+export default function DoctorDetailsPage({ params }) {
   return (
     <section className="section-gap">
       <div className="app-container">
@@ -21,7 +25,7 @@ export default async function DoctorDetailsPage({ params }) {
             </div>
           }
         >
-          <DoctorDetailsClient doctorId={id} />
+          <DoctorDetailsLoader params={params} />
         </Suspense>
       </div>
     </section>

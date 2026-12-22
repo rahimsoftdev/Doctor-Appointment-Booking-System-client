@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   FiAlertCircle,
@@ -12,6 +12,7 @@ import {
   FiX,
 } from "react-icons/fi";
 import { fetchDoctors } from "@/lib/api";
+import useAsyncData from "@/hooks/useAsyncData";
 import DoctorCard from "@/components/doctors/DoctorCard";
 
 const ITEMS_PER_PAGE = 6;
@@ -36,9 +37,8 @@ export default function DoctorsBrowser() {
   const initialSearch = searchParams.get("search") || "";
   const initialSpec = searchParams.get("specialization") || "All";
 
-  const [doctors, setDoctors] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { data, loading, error, retry } = useAsyncData(fetchDoctors, "doctors");
+  const doctors = useMemo(() => data || [], [data]);
 
   const [search, setSearch] = useState(initialSearch);
   const [specialization, setSpecialization] = useState(
@@ -48,23 +48,6 @@ export default function DoctorsBrowser() {
   const [maxFee, setMaxFee] = useState("");
   const [sortBy, setSortBy] = useState("rating_desc");
   const [currentPage, setCurrentPage] = useState(1);
-
-  const loadDoctors = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const data = await fetchDoctors();
-      setDoctors(data);
-    } catch {
-      setError("Could not load doctors list. Please check your connection.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadDoctors();
-  }, []);
 
   // Apply search, filters, and sorting (mirrors server-side query logic)
   const filteredDoctors = useMemo(() => {
@@ -99,7 +82,10 @@ export default function DoctorsBrowser() {
     });
   }, [doctors, search, specialization, day, maxFee, sortBy]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredDoctors.length / ITEMS_PER_PAGE));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredDoctors.length / ITEMS_PER_PAGE)
+  );
   const safePage = Math.min(currentPage, totalPages);
   const paginatedDoctors = filteredDoctors.slice(
     (safePage - 1) * ITEMS_PER_PAGE,
@@ -254,7 +240,7 @@ export default function DoctorsBrowser() {
           </p>
           <button
             type="button"
-            onClick={loadDoctors}
+            onClick={retry}
             className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover cursor-pointer"
           >
             <FiRefreshCw className="h-4 w-4" />
@@ -346,3 +332,4 @@ export default function DoctorsBrowser() {
     </div>
   );
 }
+

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FaCheckCircle, FaStar } from "react-icons/fa";
@@ -15,35 +15,22 @@ import {
   FiRefreshCw,
 } from "react-icons/fi";
 import { fetchDoctorById } from "@/lib/api";
+import useAsyncData from "@/hooks/useAsyncData";
 
 // Displays full doctor profile and interactive slot booking preview
 export default function DoctorDetailsClient({ doctorId }) {
   const router = useRouter();
-  const [doctor, setDoctor] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const {
+    data: doctor,
+    loading,
+    error,
+    retry,
+  } = useAsyncData(() => fetchDoctorById(doctorId), doctorId);
 
   const [selectedDate, setSelectedDate] = useState("2026-12-23");
   const [selectedSlot, setSelectedSlot] = useState("");
   const [reason, setReason] = useState("");
   const [formError, setFormError] = useState("");
-
-  const loadDoctor = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const found = await fetchDoctorById(doctorId);
-      setDoctor(found);
-    } catch {
-      setError("Failed to load doctor profile. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadDoctor();
-  }, [doctorId]);
 
   const handleBookClick = (e) => {
     e.preventDefault();
@@ -83,7 +70,7 @@ export default function DoctorDetailsClient({ doctorId }) {
         <p className="mt-3 text-base font-semibold text-foreground">{error}</p>
         <button
           type="button"
-          onClick={loadDoctor}
+          onClick={retry}
           className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover cursor-pointer"
         >
           <FiRefreshCw className="h-4 w-4" />
@@ -325,3 +312,4 @@ export default function DoctorDetailsClient({ doctorId }) {
     </div>
   );
 }
+

@@ -1,33 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FiAlertCircle, FiArrowRight, FiRefreshCw } from "react-icons/fi";
 import { fetchDoctors } from "@/lib/api";
+import useAsyncData from "@/hooks/useAsyncData";
 import DoctorCard from "@/components/doctors/DoctorCard";
 
 // Displays top 6 featured doctors fetched via Axios from /data/doctors.json
 export default function FeaturedDoctorsSection() {
-  const [doctors, setDoctors] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const loadDoctors = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const data = await fetchDoctors();
-      setDoctors(data.slice(0, 6));
-    } catch {
-      setError("Failed to load featured doctors. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadDoctors();
-  }, []);
+  const { data, loading, error, retry } = useAsyncData(fetchDoctors, "featured");
+  const doctors = data ? data.slice(0, 6) : [];
 
   return (
     <section className="section-gap border-y border-border bg-surface">
@@ -69,7 +51,7 @@ export default function FeaturedDoctorsSection() {
             <p className="mt-3 text-sm font-medium text-foreground">{error}</p>
             <button
               type="button"
-              onClick={loadDoctors}
+              onClick={retry}
               className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover cursor-pointer"
             >
               <FiRefreshCw className="h-4 w-4" />
@@ -100,3 +82,4 @@ export default function FeaturedDoctorsSection() {
     </section>
   );
 }
+

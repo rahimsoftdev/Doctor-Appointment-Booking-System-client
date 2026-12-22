@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 480" fill="none">
+  <defs>
+    <linearGradient id="bgGlow" x1="60" y1="40" x2="460" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE" />
+      <stop offset="100%" stop-color="#CCFBF1" />
+    </linearGradient>
+    <linearGradient id="coatGrad" x1="160" y1="250" x2="360" y2="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F1F5F9" />
+    </linearGradient>
+    <linearGradient id="shirtGrad" x1="210" y1="260" x2="310" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#0D9488" />
+    </linearGradient>
+  </defs>
+
+  <!-- Soft clinical circular backdrop -->
+  <circle cx="260" cy="245" r="205" fill="url(#bgGlow)" />
+  <circle cx="260" cy="245" r="172" stroke="#BAE6FD" stroke-width="2" stroke-dasharray="8 8" />
+
+  <!-- Subtle floating medical cross & heart accents -->
+  <rect x="78" y="108" width="48" height="48" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+  <path d="M102 121V143M91 132H113" stroke="#0284C7" stroke-width="4.5" stroke-linecap="round" />
+
+  <rect x="394" y="124" width="52" height="52" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />
+  <path d="M420 162C420 162 406 153 406 143.5C406 139.5 409.2 136.5 413 136.5C415.7 136.5 418.2 138 420 140.4C421.8 138 424.3 136.5 427 136.5C430.8 136.5 434 139.5 434 143.5C434 153 420 162 420 162Z" fill="#0D9488" />
+
+  <!-- Doctor shoulders & inner scrub shirt -->
+  <path d="M135 446C140 335 190 278 260 278C330 278 380 335 385 446H135Z" fill="url(#shirtGrad)" />
+
+  <!-- White lab coat left & right panels -->
+  <path d="M132 446C138 338 182 280 232 272L252 446H132Z" fill="url(#coatGrad)" stroke="#CBD5E1" stroke-width="2" />
+  <path d="M388 446C382 338 338 280 288 272L268 446H388Z" fill="url(#coatGrad)" stroke="#CBD5E1" stroke-width="2" />
+
+  <!-- Coat lapels -->
+  <path d="M232 272L204 330L234 352L250 326" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" stroke-linejoin="round" />
+  <path d="M288 272L316 330L286 352L270 326" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" stroke-linejoin="round" />
+
+  <!-- Pocket badge -->
+  <rect x="305" y="366" width="44" height="24" rx="5" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+  <line x1="313" y1="375" x2="341" y2="375" stroke="#0284C7" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="313" y1="382" x2="333" y2="382" stroke="#0D9488" stroke-width="2" stroke-linecap="round" />
+
+  <!-- Neck -->
+  <rect x="239" y="232" width="42" height="50" rx="18" fill="#F3C6A5" />
+  <path d="M239 246C250 254 270 254 281 246V232H239V246Z" fill="#E5B08B" />
+
+  <!-- Hair back -->
+  <path d="M198 184C198 134 226 106 260 106C294 106 322 134 322 184V204H198V184Z" fill="#1E293B" />
+
+  <!-- Ears -->
+  <circle cx="204" cy="192" r="11" fill="#F3C6A5" />
+  <circle cx="316" cy="192" r="11" fill="#F3C6A5" />
+
+  <!-- Face -->
+  <rect x="206" y="132" width="108" height="114" rx="52" fill="#F8D2B6" />
+
+  <!-- Hair front -->
+  <path d="M204 176C205 138 228 112 262 112C294 112 316 136 316 172C298 152 276 146 254 148C234 150 218 160 204 176Z" fill="#0F172A" />
+
+  <!-- Eyes & brows -->
+  <path d="M227 175C233 171 241 171 247 174" stroke="#1E293B" stroke-width="3" stroke-linecap="round" />
+  <path d="M273 174C279 171 287 171 293 175" stroke="#1E293B" stroke-width="3" stroke-linecap="round" />
+  <circle cx="237" cy="187" r="4.5" fill="#0F172A" />
+  <circle cx="283" cy="187" r="4.5" fill="#0F172A" />
+  <circle cx="238.5" cy="185.5" r="1.5" fill="#FFFFFF" />
+  <circle cx="284.5" cy="185.5" r="1.5" fill="#FFFFFF" />
+
+  <!-- Friendly smile -->
+  <path d="M244 214C252 224 268 224 276 214" stroke="#B45309" stroke-width="3.2" stroke-linecap="round" />
+
+  <!-- Stethoscope around neck -->
+  <path d="M214 274C204 316 214 358 242 368C252 372 268 372 278 368C306 358 316 316 306 274" stroke="#0F172A" stroke-width="6" stroke-linecap="round" />
+  <path d="M260 371V406" stroke="#0F172A" stroke-width="6" stroke-linecap="round" />
+  <circle cx="260" cy="414" r="13" fill="#CBD5E1" stroke="#334155" stroke-width="3.5" />
+  <circle cx="260" cy="414" r="5" fill="#0284C7" />
+</svg>
