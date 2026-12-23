@@ -14,6 +14,7 @@ import {
   FiFileText,
   FiHome,
   FiLogOut,
+  FiSettings,
   FiUser,
   FiUserCheck,
   FiUserPlus,
@@ -41,6 +42,11 @@ const ROLE_NAV_LINKS = {
       href: "/dashboard/patient/become-doctor",
       icon: FiUserPlus,
     },
+    {
+      label: "Settings",
+      href: "/dashboard/patient/settings",
+      icon: FiSettings,
+    },
   ],
   doctor: [
     { label: "Overview", href: "/dashboard/doctor", icon: FiHome },
@@ -58,6 +64,11 @@ const ROLE_NAV_LINKS = {
       label: "Health Posts",
       href: "/dashboard/doctor/posts",
       icon: FiFileText,
+    },
+    {
+      label: "Settings",
+      href: "/dashboard/doctor/settings",
+      icon: FiSettings,
     },
   ],
   admin: [
@@ -86,6 +97,11 @@ const ROLE_NAV_LINKS = {
       label: "Payments",
       href: "/dashboard/admin/payments",
       icon: FiCreditCard,
+    },
+    {
+      label: "Settings",
+      href: "/dashboard/admin/settings",
+      icon: FiSettings,
     },
   ],
 };

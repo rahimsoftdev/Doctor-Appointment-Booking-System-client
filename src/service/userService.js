@@ -38,3 +38,9 @@ export async function deleteUserAccount(userId) {
   const response = await apiClient.delete(`/api/v1/users/${userId}`);
   return response.data;
 }
+
+// PUT /api/v1/users/me — Authenticated user (admin/doctor/patient) updates own profile
+export async function updateMyProfile(payload) {
+  const response = await apiClient.put("/api/v1/users/me", payload);
+  return response.data;
+}
