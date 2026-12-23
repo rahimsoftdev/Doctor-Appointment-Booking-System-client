@@ -254,13 +254,12 @@ export default function DoctorDetailsClient({ doctorId }) {
                           setSelectedSlot(slot);
                           setFormError("");
                         }}
-                        className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors ${
-                          isBooked
-                            ? "cursor-not-allowed border-border bg-surface-muted text-muted-foreground line-through opacity-60"
-                            : isSelected
+                        className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors ${isBooked
+                          ? "cursor-not-allowed border-border bg-surface-muted text-muted-foreground line-through opacity-60"
+                          : isSelected
                             ? "border-primary bg-primary text-primary-foreground cursor-pointer"
                             : "border-border bg-background text-foreground hover:border-primary cursor-pointer"
-                        }`}
+                          }`}
                       >
                         {slot}
                       </button>

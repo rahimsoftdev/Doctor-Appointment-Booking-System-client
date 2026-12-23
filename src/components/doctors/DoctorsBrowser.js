@@ -303,11 +303,10 @@ export default function DoctorsBrowser() {
                     key={page}
                     type="button"
                     onClick={() => setCurrentPage(page)}
-                    className={`h-10 w-10 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
-                      isActive
-                        ? "bg-primary text-primary-foreground"
-                        : "border border-border bg-surface text-foreground hover:border-primary"
-                    }`}
+                    className={`h-10 w-10 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${isActive
+                      ? "bg-primary text-primary-foreground"
+                      : "border border-border bg-surface text-foreground hover:border-primary"
+                      }`}
                   >
                     {page}
                   </button>
