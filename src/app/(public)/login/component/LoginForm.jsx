@@ -25,11 +25,12 @@ export default function LoginForm() {
   const redirectTarget = searchParams.get("redirect");
   const isGoogleSuccess = searchParams.get("google") === "success";
   const oauthError = searchParams.get("error");
+  const oauthErrorDesc = searchParams.get("error_description");
 
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState(() =>
     oauthError
-      ? "Google sign-in was cancelled or could not be completed. Please try again."
+      ? `Google sign-in failed (${oauthErrorDesc || oauthError}). Please try again.`
       : ""
   );
   const [successMessage, setSuccessMessage] = useState("");
