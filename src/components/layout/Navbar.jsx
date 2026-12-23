@@ -13,6 +13,7 @@ import { getDashboardPath } from "@/lib/auth";
 const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Find Doctors", href: "/doctors" },
+  { label: "Health Alerts", href: "/health-tips" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];

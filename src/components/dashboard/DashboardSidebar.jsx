@@ -11,6 +11,7 @@ import {
   FiChevronRight,
   FiClock,
   FiCreditCard,
+  FiFileText,
   FiHome,
   FiLogOut,
   FiUser,
@@ -53,6 +54,11 @@ const ROLE_NAV_LINKS = {
       href: "/dashboard/doctor/schedule",
       icon: FiClock,
     },
+    {
+      label: "Health Posts",
+      href: "/dashboard/doctor/posts",
+      icon: FiFileText,
+    },
   ],
   admin: [
     { label: "Overview", href: "/dashboard/admin", icon: FiHome },
@@ -60,6 +66,11 @@ const ROLE_NAV_LINKS = {
       label: "Doctor Applications",
       href: "/dashboard/admin/applications",
       icon: FiUserCheck,
+    },
+    {
+      label: "Health Posts",
+      href: "/dashboard/admin/posts",
+      icon: FiFileText,
     },
     {
       label: "Appointments",

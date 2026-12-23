@@ -7,6 +7,7 @@ import { CONTACT_DETAILS, SOCIAL_LINKS } from "@/lib/contactInfo";
 const QUICK_LINKS = [
   { label: "Home", href: "/" },
   { label: "Find Doctors", href: "/doctors" },
+  { label: "Health Alerts", href: "/health-tips" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
   { label: "Login", href: "/login" },
