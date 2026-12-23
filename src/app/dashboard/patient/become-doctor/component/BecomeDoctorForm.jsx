@@ -1,10 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { FiCheckCircle } from "react-icons/fi";
+import { FiAlertCircle, FiCheckCircle, FiClock } from "react-icons/fi";
+import {
+  fetchMyDoctorApplication,
+  submitDoctorApplication,
+} from "@/service/doctorApplicationService";
 
 // Zod validation schema for the Become a Doctor application form
 const becomeDoctorSchema = z.object({
@@ -69,7 +73,10 @@ function inputClass(hasError) {
 
 // Simple, user-friendly Become a Doctor form powered by React Hook Form + Zod
 export default function BecomeDoctorForm({ specialties = [] }) {
-  const [submitted, setSubmitted] = useState(false);
+  const [existingApplication, setExistingApplication] = useState(null);
+  const [isCheckingStatus, setIsCheckingStatus] = useState(true);
+  const [serverError, setServerError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   const {
     register,
@@ -89,15 +96,145 @@ export default function BecomeDoctorForm({ specialties = [] }) {
     },
   });
 
-  const onSubmit = async () => {
-    setSubmitted(false);
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    setSubmitted(true);
-    reset();
+  // Load current user's latest application status on mount
+  useEffect(() => {
+    let active = true;
+
+    async function loadApplicationStatus() {
+      try {
+        const data = await fetchMyDoctorApplication();
+        if (!active) return;
+        setExistingApplication(data?.application || null);
+      } catch {
+        // Keep form usable if status check fails
+      } finally {
+        if (active) {
+          setIsCheckingStatus(false);
+        }
+      }
+    }
+
+    loadApplicationStatus();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const onSubmit = async (values) => {
+    setServerError("");
+    setSuccessMessage("");
+
+    try {
+      const data = await submitDoctorApplication({
+        specialization: values.specialization,
+        licenseNumber: values.licenseNumber,
+        qualification: values.qualification,
+        experienceYears: Number(values.experienceYears),
+        consultationFee: Number(values.consultationFee),
+        chamberAddress: values.chamberAddress,
+        bio: values.bio,
+      });
+
+      setExistingApplication(data?.application || null);
+      setSuccessMessage(
+        data?.message || "Application submitted! Waiting for admin approval."
+      );
+      reset();
+    } catch (err) {
+      const firstValidationError = err?.response?.data?.errors?.[0]?.message;
+      setServerError(
+        firstValidationError ||
+          err?.response?.data?.message ||
+          "Could not submit application. Please try again."
+      );
+    }
   };
+
+  if (isCheckingStatus) {
+    return (
+      <div className="mt-6 flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-border bg-background/60 p-6 text-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent" />
+        <p className="mt-3 text-sm font-medium text-muted-foreground">
+          Checking application status...
+        </p>
+      </div>
+    );
+  }
+
+  if (existingApplication?.status === "Pending") {
+    return (
+      <div className="mt-6 space-y-4 rounded-2xl border border-border bg-background p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-foreground">
+            <FiClock className="h-5 w-5 text-amber-500" />
+            <h2 className="text-base font-bold">Application Under Review</h2>
+          </div>
+          <span className="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
+            Pending
+          </span>
+        </div>
+
+        {successMessage && (
+          <div className="flex items-center gap-2 rounded-xl border border-secondary/30 bg-secondary-soft px-4 py-3 text-xs font-medium text-secondary">
+            <FiCheckCircle className="h-4 w-4 shrink-0" />
+            <span>{successMessage}</span>
+          </div>
+        )}
+
+        <p className="text-sm text-muted-foreground">
+          Your doctor application has been submitted and is waiting for admin
+          approval.
+        </p>
+
+        <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-surface p-4 text-xs sm:grid-cols-2">
+          <div>
+            <p className="text-muted-foreground">Specialization</p>
+            <p className="mt-0.5 font-semibold text-foreground">
+              {existingApplication.specialization}
+            </p>
+          </div>
+          <div>
+            <p className="text-muted-foreground">BMDC License No.</p>
+            <p className="mt-0.5 font-semibold text-foreground">
+              {existingApplication.licenseNumber}
+            </p>
+          </div>
+          <div>
+            <p className="text-muted-foreground">Qualification</p>
+            <p className="mt-0.5 font-semibold text-foreground">
+              {existingApplication.qualification}
+            </p>
+          </div>
+          <div>
+            <p className="text-muted-foreground">Consultation Fee</p>
+            <p className="mt-0.5 font-semibold text-foreground">
+              ৳{existingApplication.consultationFee}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-6 space-y-4">
+      {existingApplication?.status === "Rejected" && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-500">
+          <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div>
+            <p className="font-semibold">
+              Your previous application was rejected.
+            </p>
+            {existingApplication.rejectionReason && (
+              <p className="mt-0.5">
+                Reason: {existingApplication.rejectionReason}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label
@@ -255,10 +392,16 @@ export default function BecomeDoctorForm({ specialties = [] }) {
         )}
       </div>
 
-      {submitted && (
+      {serverError && (
+        <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-500">
+          {serverError}
+        </p>
+      )}
+
+      {successMessage && (
         <div className="flex items-center gap-2 rounded-xl border border-secondary/30 bg-secondary-soft px-4 py-3 text-xs font-medium text-secondary">
           <FiCheckCircle className="h-4 w-4 shrink-0" />
-          <span>Application submitted! Waiting for admin approval.</span>
+          <span>{successMessage}</span>
         </div>
       )}
 
