@@ -1,6 +1,6 @@
-import AboutHeroSection from "@/components/about/AboutHeroSection";
-import AboutCommitmentSection from "@/components/about/AboutCommitmentSection";
-import AboutTrustSection from "@/components/about/AboutTrustSection";
+import AboutHeroSection from "./component/AboutHeroSection";
+import AboutCommitmentSection from "./component/AboutCommitmentSection";
+import AboutTrustSection from "./component/AboutTrustSection";
 
 export const metadata = {
   title: "About MediCare | Trusted Doctor Appointment Platform",

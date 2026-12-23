@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import DoctorsBrowser from "@/components/doctors/DoctorsBrowser";
+import DoctorsBrowser from "./component/DoctorsBrowser";
 
 export const metadata = {
   title: "Find Doctors | MediCare",

@@ -1,6 +1,6 @@
-import ContactHeroSection from "@/components/contact/ContactHeroSection";
-import ContactInfoCard from "@/components/contact/ContactInfoCard";
-import ContactForm from "@/components/contact/ContactForm";
+import ContactHeroSection from "./component/ContactHeroSection";
+import ContactInfoCard from "./component/ContactInfoCard";
+import ContactForm from "./component/ContactForm";
 
 export const metadata = {
   title: "Contact Us | MediCare",

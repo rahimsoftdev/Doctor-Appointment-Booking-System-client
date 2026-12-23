@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
-import FaqAccordion from "@/components/home/FaqAccordion";
+import FaqAccordion from "./FaqAccordion";
 
 const FAQ_ITEMS = [
   {
