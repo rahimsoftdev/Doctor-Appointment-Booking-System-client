@@ -11,6 +11,17 @@ const nextConfig = {
       },
     },
   },
+  // Proxy Better Auth routes through Next.js so Google OAuth uses frontend origin
+  async rewrites() {
+    const backendUrl =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+    return [
+      {
+        source: "/api/auth/:path*",
+        destination: `${backendUrl}/api/auth/:path*`,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

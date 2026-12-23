@@ -1,0 +1,261 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useForm } from "react-hook-form";
+import {
+  FiCheckCircle,
+  FiEye,
+  FiEyeOff,
+  FiLock,
+  FiMail,
+} from "react-icons/fi";
+import { loginAccount, syncGoogleJwtToken } from "@/lib/api";
+import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
+
+// Simple split Login page: image on left (desktop only), clean form on right
+export default function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTarget = searchParams.get("redirect");
+  const isGoogleSuccess = searchParams.get("google") === "success";
+  const oauthError = searchParams.get("error");
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [serverError, setServerError] = useState(() =>
+    oauthError
+      ? "Google sign-in was cancelled or could not be completed. Please try again."
+      : ""
+  );
+  const [successMessage, setSuccessMessage] = useState("");
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  // Sync Better Auth Google session into our httpOnly JWT cookie after OAuth redirect
+  useEffect(() => {
+    if (!isGoogleSuccess) return;
+
+    let active = true;
+    syncGoogleJwtToken()
+      .then(() => {
+        if (!active) return;
+        setSuccessMessage("Login successful! Redirecting...");
+        router.replace(redirectTarget || "/");
+        router.refresh();
+      })
+      .catch((err) => {
+        if (!active) return;
+        setServerError(
+          err?.response?.data?.message ||
+            "Could not complete Google login. Please try again."
+        );
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isGoogleSuccess, redirectTarget, router]);
+
+  // Handle Email & Password login submission
+  const onSubmit = async (values) => {
+    setServerError("");
+    setSuccessMessage("");
+
+    try {
+      await loginAccount({
+        email: values.email.trim(),
+        password: values.password,
+      });
+
+      setSuccessMessage("Login successful! Redirecting...");
+      router.push(redirectTarget || "/");
+      router.refresh();
+    } catch (err) {
+      setServerError(
+        err?.response?.data?.message ||
+          "Invalid email or password. Please try again."
+      );
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-border bg-surface shadow-sm">
+      <div className="grid grid-cols-1 lg:grid-cols-12">
+        {/* Left image: hidden on mobile/tablet, visible on laptop+ */}
+        <div className="relative hidden min-h-[480px] overflow-hidden bg-gradient-to-b from-primary-soft/60 to-surface-muted lg:col-span-5 lg:block">
+          <Image
+            src="/images/auth-doctor.jpg"
+            alt="Verified medical specialist portrait"
+            fill
+            sizes="(min-width: 1024px) 440px, 0px"
+            priority
+            className="object-cover object-top"
+          />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent p-6 text-white">
+            <p className="text-xs font-semibold uppercase tracking-wider text-sky-300">
+              MediCare Portal
+            </p>
+            <p className="mt-1 text-base font-bold leading-snug">
+              Manage Your Appointments Securely
+            </p>
+          </div>
+        </div>
+
+        {/* Right simple form */}
+        <div className="p-6 sm:p-8 lg:col-span-7">
+          <div className="text-center lg:text-left">
+            <h1 className="text-2xl font-extrabold text-foreground sm:text-3xl">
+              Welcome Back
+            </h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              Sign in to your MediCare account
+            </p>
+          </div>
+
+          {redirectTarget && (
+            <div className="mt-4 rounded-xl border border-primary/30 bg-primary-soft px-3.5 py-2.5 text-xs font-medium text-primary">
+              Please login to continue.
+            </div>
+          )}
+
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+            className="mt-6 space-y-4"
+          >
+            {/* Email */}
+            <div>
+              <label
+                htmlFor="login-email"
+                className="mb-1.5 block text-sm font-semibold text-foreground"
+              >
+                Email Address
+              </label>
+              <div className="relative">
+                <FiMail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  id="login-email"
+                  type="email"
+                  placeholder="you@example.com"
+                  {...register("email", {
+                    required: "Email address is required.",
+                    pattern: {
+                      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                      message: "Please enter a valid email address.",
+                    },
+                  })}
+                  className="w-full rounded-xl border border-border bg-background py-2.5 pr-4 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+              {errors.email && (
+                <p className="mt-1 text-xs font-medium text-red-500">
+                  {errors.email.message}
+                </p>
+              )}
+            </div>
+
+            {/* Password */}
+            <div>
+              <label
+                htmlFor="login-password"
+                className="mb-1.5 block text-sm font-semibold text-foreground"
+              >
+                Password
+              </label>
+              <div className="relative">
+                <FiLock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  id="login-password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter your password"
+                  {...register("password", {
+                    required: "Password is required.",
+                    minLength: {
+                      value: 6,
+                      message: "Password must be at least 6 characters.",
+                    },
+                  })}
+                  className="w-full rounded-xl border border-border bg-background py-2.5 pr-10 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  {showPassword ? (
+                    <FiEyeOff className="h-4 w-4" />
+                  ) : (
+                    <FiEye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+              {errors.password && (
+                <p className="mt-1 text-xs font-medium text-red-500">
+                  {errors.password.message}
+                </p>
+              )}
+            </div>
+
+            {serverError && (
+              <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-500">
+                {serverError}
+              </p>
+            )}
+
+            {successMessage && (
+              <div className="flex items-center gap-2 rounded-xl border border-secondary/30 bg-secondary-soft px-3.5 py-2.5 text-xs font-medium text-secondary">
+                <FiCheckCircle className="h-4 w-4 shrink-0" />
+                <span>{successMessage}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60 cursor-pointer"
+            >
+              {isSubmitting ? "Signing in..." : "Login"}
+            </button>
+          </form>
+
+          <div className="my-5 flex items-center gap-3">
+            <span className="h-px flex-1 bg-border" />
+            <span className="text-xs font-medium text-muted-foreground">OR</span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+
+          <GoogleAuthButton
+            redirectTarget={redirectTarget}
+            onError={setServerError}
+          />
+
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Don&apos;t have an account?{" "}
+            <Link
+              href={
+                redirectTarget
+                  ? `/register?redirect=${encodeURIComponent(redirectTarget)}`
+                  : "/register"
+              }
+              className="font-semibold text-primary hover:underline"
+            >
+              Register
+            </Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

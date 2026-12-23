@@ -1,8 +1,9 @@
 import axios from "axios";
 
-// Shared Axios instance; ready to point to Express backend via env later
+// Shared Axios instance for Express backend with httpOnly JWT cookies enabled
 const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "",
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000",
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
@@ -10,7 +11,7 @@ const apiClient = axios.create({
 
 // Fetch all doctors from temporary public JSON (will switch to /api/doctors later)
 export async function fetchDoctors() {
-  const response = await apiClient.get("/data/doctors.json");
+  const response = await axios.get("/data/doctors.json");
   return response.data;
 }
 
@@ -18,6 +19,38 @@ export async function fetchDoctors() {
 export async function fetchDoctorById(id) {
   const doctors = await fetchDoctors();
   return doctors.find((doc) => doc.id === id) || null;
+}
+
+// Auth API helpers connected to Express + Better Auth backend
+export async function registerAccount(payload) {
+  const response = await apiClient.post("/api/v1/auth/register", payload);
+  return response.data;
+}
+
+export async function loginAccount(payload) {
+  const response = await apiClient.post("/api/v1/auth/login", payload);
+  return response.data;
+}
+
+export async function syncGoogleJwtToken() {
+  const response = await apiClient.post("/api/v1/auth/sync-token");
+  return response.data;
+}
+
+export async function startGoogleSignIn(callbackURL) {
+  // Use same-origin /api/auth proxy so Better Auth sets cookies & redirect_uri on client origin
+  const response = await axios.post(
+    "/api/auth/sign-in/social",
+    {
+      provider: "google",
+      callbackURL,
+    },
+    {
+      withCredentials: true,
+      headers: { "Content-Type": "application/json" },
+    }
+  );
+  return response.data;
 }
 
 export default apiClient;
