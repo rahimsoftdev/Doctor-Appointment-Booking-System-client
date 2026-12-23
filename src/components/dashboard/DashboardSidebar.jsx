@@ -42,6 +42,11 @@ const ROLE_NAV_LINKS = {
   doctor: [
     { label: "Overview", href: "/dashboard/doctor", icon: FiHome },
     {
+      label: "Appointments",
+      href: "/dashboard/doctor/appointments",
+      icon: FiCalendar,
+    },
+    {
       label: "My Schedule",
       href: "/dashboard/doctor/schedule",
       icon: FiClock,
@@ -53,6 +58,11 @@ const ROLE_NAV_LINKS = {
       label: "Doctor Applications",
       href: "/dashboard/admin/applications",
       icon: FiUserCheck,
+    },
+    {
+      label: "Appointments",
+      href: "/dashboard/admin/appointments",
+      icon: FiCalendar,
     },
   ],
 };
