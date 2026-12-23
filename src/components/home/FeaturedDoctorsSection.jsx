@@ -6,10 +6,10 @@ import { fetchDoctors } from "@/lib/api";
 import useAsyncData from "@/hooks/useAsyncData";
 import DoctorCard from "@/components/doctors/DoctorCard";
 
-// Displays top 6 featured doctors fetched via Axios from /data/doctors.json
+// Displays top 8 featured doctors in a 4-column grid on laptop+ devices
 export default function FeaturedDoctorsSection() {
   const { data, loading, error, retry } = useAsyncData(fetchDoctors, "featured");
-  const doctors = data ? data.slice(0, 6) : [];
+  const doctors = data ? data.slice(0, 8) : [];
 
   return (
     <section className="section-gap border-y border-border bg-surface">
@@ -34,11 +34,11 @@ export default function FeaturedDoctorsSection() {
 
         {/* Loading skeleton state */}
         {loading && (
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, idx) => (
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={idx}
-                className="h-64 animate-pulse rounded-2xl border border-border bg-surface-muted p-6"
+                className="h-80 animate-pulse rounded-2xl border border-border bg-surface-muted p-6"
               />
             ))}
           </div>
@@ -60,9 +60,9 @@ export default function FeaturedDoctorsSection() {
           </div>
         )}
 
-        {/* Doctors grid */}
+        {/* Doctors grid: 1 col mobile -> 2 cols tablet -> 4 cols laptop+ */}
         {!loading && !error && doctors.length > 0 && (
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {doctors.map((doctor) => (
               <DoctorCard key={doctor.id} doctor={doctor} />
             ))}
