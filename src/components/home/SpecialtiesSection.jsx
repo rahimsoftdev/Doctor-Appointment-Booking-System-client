@@ -1,58 +1,5 @@
 import Link from "next/link";
-import {
-  FaBaby,
-  FaBone,
-  FaBrain,
-  FaEye,
-  FaHeartbeat,
-  FaStethoscope,
-  FaTooth,
-  FaUserMd,
-} from "react-icons/fa";
-
-// Specialties map directly to /doctors?specialization= filter
-const SPECIALTIES = [
-  {
-    name: "Cardiology",
-    description: "Heart & blood pressure care",
-    icon: FaHeartbeat,
-  },
-  {
-    name: "Dermatology",
-    description: "Skin, hair & allergy treatment",
-    icon: FaUserMd,
-  },
-  {
-    name: "Medicine",
-    description: "General & internal physicians",
-    icon: FaStethoscope,
-  },
-  {
-    name: "Pediatrics",
-    description: "Newborn & child healthcare",
-    icon: FaBaby,
-  },
-  {
-    name: "Neurology",
-    description: "Brain, nerve & migraine care",
-    icon: FaBrain,
-  },
-  {
-    name: "Orthopedics",
-    description: "Bone, joint & spine care",
-    icon: FaBone,
-  },
-  {
-    name: "Eye Care",
-    description: "Vision & ophthalmology exams",
-    icon: FaEye,
-  },
-  {
-    name: "Dental",
-    description: "Oral health & dental surgery",
-    icon: FaTooth,
-  },
-];
+import { SPECIALTIES } from "@/lib/specialties";
 
 export default function SpecialtiesSection() {
   return (
