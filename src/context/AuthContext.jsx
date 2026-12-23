@@ -6,13 +6,23 @@ import {
   useContext,
   useEffect,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { fetchCurrentUser, logoutAccount } from "@/lib/api";
 
 const AuthContext = createContext(null);
 
+const emptySubscribe = () => () => {};
+const getHydratedSnapshot = () => true;
+const getServerHydratedSnapshot = () => false;
+
 // Provides authenticated user state across Navbar, Auth pages, and Dashboards
 export function AuthProvider({ children }) {
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    getHydratedSnapshot,
+    getServerHydratedSnapshot
+  );
   const [user, setUser] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
 
@@ -67,7 +77,7 @@ export function AuthProvider({ children }) {
       value={{
         user,
         isAuthenticated: Boolean(user),
-        isAuthLoading,
+        isAuthLoading: !isHydrated || isAuthLoading,
         setUser,
         refreshAuth,
         logout,

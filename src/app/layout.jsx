@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
@@ -52,13 +51,7 @@ export default function RootLayout({ children }) {
           {THEME_INIT_SCRIPT}
         </Script>
         <AuthProvider>
-          <Suspense
-            fallback={
-              <div className="h-16 border-b border-border bg-surface sm:h-18" />
-            }
-          >
-            <Navbar />
-          </Suspense>
+          <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
         </AuthProvider>
