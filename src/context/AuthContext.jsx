@@ -1,5 +1,4 @@
 "use client";
-
 import {
   createContext,
   useCallback,
@@ -43,19 +42,22 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let active = true;
 
-    fetchCurrentUser()
-      .then((data) => {
+    async function loadCurrentUser() {
+      try {
+        const data = await fetchCurrentUser();
         if (!active) return;
         setUser(data?.user || null);
-      })
-      .catch(() => {
+      } catch {
         if (!active) return;
         setUser(null);
-      })
-      .finally(() => {
-        if (!active) return;
-        setIsAuthLoading(false);
-      });
+      } finally {
+        if (active) {
+          setIsAuthLoading(false);
+        }
+      }
+    }
+
+    loadCurrentUser();
 
     return () => {
       active = false;
