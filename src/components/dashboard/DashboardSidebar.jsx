@@ -10,11 +10,13 @@ import {
   FiChevronLeft,
   FiChevronRight,
   FiClock,
+  FiCreditCard,
   FiHome,
   FiLogOut,
   FiUser,
   FiUserCheck,
   FiUserPlus,
+  FiUsers,
   FiX,
 } from "react-icons/fi";
 import ThemeToggle from "@/components/ui/ThemeToggle";
@@ -63,6 +65,16 @@ const ROLE_NAV_LINKS = {
       label: "Appointments",
       href: "/dashboard/admin/appointments",
       icon: FiCalendar,
+    },
+    {
+      label: "Manage Users",
+      href: "/dashboard/admin/users",
+      icon: FiUsers,
+    },
+    {
+      label: "Payments",
+      href: "/dashboard/admin/payments",
+      icon: FiCreditCard,
     },
   ],
 };

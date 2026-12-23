@@ -16,3 +16,18 @@ export async function verifyCheckoutSession(sessionId) {
   });
   return response.data;
 }
+
+// GET /api/v1/payments — Admin list of all payments with search, status filter & pagination
+export async function fetchAllPayments({
+  search = "",
+  status = "",
+  page = 1,
+  limit = 10,
+} = {}) {
+  const params = { page, limit };
+  if (search) params.search = search;
+  if (status) params.status = status;
+
+  const response = await apiClient.get("/api/v1/payments", { params });
+  return response.data;
+}
