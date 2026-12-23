@@ -1,56 +1,40 @@
 "use client";
 
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { FiCheckCircle, FiSend } from "react-icons/fi";
 
-// Right column inside the unified Contact card: inquiry form
+// Right column inside the unified Contact card: managed with React Hook Form
 export default function ContactForm() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setError("");
-    setSuccess("");
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    defaultValues: {
+      name: "",
+      email: "",
+      subject: "",
+      message: "",
+    },
+  });
 
-    if (name.trim().length < 2) {
-      setError("Please enter your full name (at least 2 characters).");
-      return;
-    }
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError("Please enter a valid email address.");
-      return;
-    }
-    if (subject.trim().length < 3) {
-      setError("Please enter a subject for your message.");
-      return;
-    }
-    if (message.trim().length < 10) {
-      setError("Please write a message of at least 10 characters.");
-      return;
-    }
-
-    setSubmitting(true);
-    setTimeout(() => {
-      setSubmitting(false);
-      setSuccess(
-        "Thank you for reaching out! Our team has received your message and will reply soon."
-      );
-      setName("");
-      setEmail("");
-      setSubject("");
-      setMessage("");
-    }, 350);
+  // Handle validated form submission
+  const onSubmit = async () => {
+    setSuccessMessage("");
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    setSuccessMessage(
+      "Thank you for reaching out! Our team has received your message and will reply soon."
+    );
+    reset();
   };
 
   return (
     <form
-      onSubmit={handleSubmit}
+      onSubmit={handleSubmit(onSubmit)}
       noValidate
       className="flex h-full flex-col justify-between bg-surface p-6 sm:p-8 lg:p-10"
     >
@@ -66,6 +50,7 @@ export default function ContactForm() {
 
         <div className="mt-6 space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {/* Full Name */}
             <div>
               <label
                 htmlFor="contact-name"
@@ -76,13 +61,24 @@ export default function ContactForm() {
               <input
                 id="contact-name"
                 type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
+                {...register("name", {
+                  required: "Full name is required.",
+                  minLength: {
+                    value: 2,
+                    message: "Name must be at least 2 characters.",
+                  },
+                })}
                 className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
               />
+              {errors.name && (
+                <p className="mt-1 text-xs font-medium text-red-500">
+                  {errors.name.message}
+                </p>
+              )}
             </div>
 
+            {/* Email Address */}
             <div>
               <label
                 htmlFor="contact-email"
@@ -93,14 +89,25 @@ export default function ContactForm() {
               <input
                 id="contact-email"
                 type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
+                {...register("email", {
+                  required: "Email address is required.",
+                  pattern: {
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "Please enter a valid email address.",
+                  },
+                })}
                 className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
               />
+              {errors.email && (
+                <p className="mt-1 text-xs font-medium text-red-500">
+                  {errors.email.message}
+                </p>
+              )}
             </div>
           </div>
 
+          {/* Subject */}
           <div>
             <label
               htmlFor="contact-subject"
@@ -111,13 +118,24 @@ export default function ContactForm() {
             <input
               id="contact-subject"
               type="text"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
               placeholder="e.g. Appointment inquiry or rescheduling"
+              {...register("subject", {
+                required: "Subject is required.",
+                minLength: {
+                  value: 3,
+                  message: "Subject must be at least 3 characters.",
+                },
+              })}
               className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
             />
+            {errors.subject && (
+              <p className="mt-1 text-xs font-medium text-red-500">
+                {errors.subject.message}
+              </p>
+            )}
           </div>
 
+          {/* Message */}
           <div>
             <label
               htmlFor="contact-message"
@@ -128,23 +146,27 @@ export default function ContactForm() {
             <textarea
               id="contact-message"
               rows={5}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
               placeholder="Write your question or details here..."
+              {...register("message", {
+                required: "Message is required.",
+                minLength: {
+                  value: 10,
+                  message: "Message must be at least 10 characters.",
+                },
+              })}
               className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
             />
+            {errors.message && (
+              <p className="mt-1 text-xs font-medium text-red-500">
+                {errors.message.message}
+              </p>
+            )}
           </div>
 
-          {error && (
-            <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-500">
-              {error}
-            </p>
-          )}
-
-          {success && (
+          {successMessage && (
             <div className="flex items-start gap-2 rounded-xl border border-secondary/30 bg-secondary-soft px-3.5 py-3 text-xs font-medium text-secondary sm:text-sm">
               <FiCheckCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{success}</span>
+              <span>{successMessage}</span>
             </div>
           )}
         </div>
@@ -153,11 +175,11 @@ export default function ContactForm() {
       <div className="mt-6">
         <button
           type="submit"
-          disabled={submitting}
+          disabled={isSubmitting}
           className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover disabled:opacity-60 sm:w-auto cursor-pointer"
         >
           <FiSend className="h-4 w-4" />
-          <span>{submitting ? "Sending..." : "Send Message"}</span>
+          <span>{isSubmitting ? "Sending..." : "Send Message"}</span>
         </button>
       </div>
     </form>
