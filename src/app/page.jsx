@@ -9,8 +9,8 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
-      <SpecialtiesSection />
       <FeaturedDoctorsSection />
+      <SpecialtiesSection />
       <HowItWorksSection />
       <FaqAndCtaSection />
     </>
