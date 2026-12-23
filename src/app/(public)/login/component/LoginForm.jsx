@@ -14,11 +14,14 @@ import {
 } from "react-icons/fi";
 import { loginAccount, syncGoogleJwtToken } from "@/lib/api";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
+import { useAuth } from "@/context/AuthContext";
+import { getDashboardPath, getSafeRedirectTarget } from "@/lib/auth";
 
 // Simple split Login page: image on left (desktop only), clean form on right
 export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { user, isAuthLoading, setUser } = useAuth();
   const redirectTarget = searchParams.get("redirect");
   const isGoogleSuccess = searchParams.get("google") === "success";
   const oauthError = searchParams.get("error");
@@ -42,16 +45,28 @@ export default function LoginForm() {
     },
   });
 
+  // Redirect already-authenticated users directly to their role dashboard
+  useEffect(() => {
+    if (isGoogleSuccess || isAuthLoading || !user) return;
+    router.replace(getDashboardPath(user.role));
+  }, [isGoogleSuccess, isAuthLoading, user, router]);
+
   // Sync Better Auth Google session into our httpOnly JWT cookie after OAuth redirect
   useEffect(() => {
     if (!isGoogleSuccess) return;
 
     let active = true;
     syncGoogleJwtToken()
-      .then(() => {
+      .then((data) => {
         if (!active) return;
+        const loggedInUser = data?.user || null;
+        if (loggedInUser) {
+          setUser(loggedInUser);
+        }
         setSuccessMessage("Login successful! Redirecting...");
-        router.replace(redirectTarget || "/");
+        router.replace(
+          getSafeRedirectTarget(redirectTarget, loggedInUser?.role)
+        );
         router.refresh();
       })
       .catch((err) => {
@@ -65,7 +80,7 @@ export default function LoginForm() {
     return () => {
       active = false;
     };
-  }, [isGoogleSuccess, redirectTarget, router]);
+  }, [isGoogleSuccess, redirectTarget, router, setUser]);
 
   // Handle Email & Password login submission
   const onSubmit = async (values) => {
@@ -73,13 +88,20 @@ export default function LoginForm() {
     setSuccessMessage("");
 
     try {
-      await loginAccount({
+      const data = await loginAccount({
         email: values.email.trim(),
         password: values.password,
       });
 
+      const loggedInUser = data?.user || null;
+      if (loggedInUser) {
+        setUser(loggedInUser);
+      }
+
       setSuccessMessage("Login successful! Redirecting...");
-      router.push(redirectTarget || "/");
+      router.replace(
+        getSafeRedirectTarget(redirectTarget, loggedInUser?.role)
+      );
       router.refresh();
     } catch (err) {
       setServerError(
@@ -88,6 +110,24 @@ export default function LoginForm() {
       );
     }
   };
+
+  if (
+    (!isGoogleSuccess && (isAuthLoading || user)) ||
+    (isGoogleSuccess && !serverError)
+  ) {
+    return (
+      <div className="mx-auto flex min-h-[420px] max-w-5xl flex-col items-center justify-center rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
+        <div className="h-9 w-9 animate-spin rounded-full border-3 border-primary border-t-transparent" />
+        <p className="mt-4 text-sm font-medium text-muted-foreground">
+          {isGoogleSuccess
+            ? "Completing Google sign-in..."
+            : user
+              ? "Redirecting to your dashboard..."
+              : "Checking authentication..."}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-border bg-surface shadow-sm">

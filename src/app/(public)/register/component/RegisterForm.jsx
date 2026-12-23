@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -17,11 +17,14 @@ import {
 } from "react-icons/fi";
 import { registerAccount } from "@/lib/api";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
+import { useAuth } from "@/context/AuthContext";
+import { getDashboardPath, getSafeRedirectTarget } from "@/lib/auth";
 
 // Simple split Register page: image on left (desktop only), clean form on right
 export default function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { user, isAuthLoading, setUser } = useAuth();
   const redirectTarget = searchParams.get("redirect");
 
   const [showPassword, setShowPassword] = useState(false);
@@ -43,13 +46,19 @@ export default function RegisterForm() {
     },
   });
 
+  // Redirect already-authenticated users directly to their role dashboard
+  useEffect(() => {
+    if (isAuthLoading || !user) return;
+    router.replace(getDashboardPath(user.role));
+  }, [isAuthLoading, user, router]);
+
   // Handle registration with email, password, phone, and address
   const onSubmit = async (values) => {
     setServerError("");
     setSuccessMessage("");
 
     try {
-      await registerAccount({
+      const data = await registerAccount({
         name: values.name.trim(),
         email: values.email.trim(),
         phone: values.phone.trim(),
@@ -57,8 +66,15 @@ export default function RegisterForm() {
         password: values.password,
       });
 
+      const createdUser = data?.user || null;
+      if (createdUser) {
+        setUser(createdUser);
+      }
+
       setSuccessMessage("Account created successfully! Redirecting...");
-      router.push(redirectTarget || "/");
+      router.replace(
+        getSafeRedirectTarget(redirectTarget, createdUser?.role)
+      );
       router.refresh();
     } catch (err) {
       setServerError(
@@ -67,6 +83,17 @@ export default function RegisterForm() {
       );
     }
   };
+
+  if (isAuthLoading || user) {
+    return (
+      <div className="mx-auto flex min-h-[480px] max-w-5xl flex-col items-center justify-center rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
+        <div className="h-9 w-9 animate-spin rounded-full border-3 border-primary border-t-transparent" />
+        <p className="mt-4 text-sm font-medium text-muted-foreground">
+          {user ? "Redirecting to your dashboard..." : "Checking authentication..."}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-border bg-surface shadow-sm">

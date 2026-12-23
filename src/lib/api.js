@@ -53,4 +53,14 @@ export async function startGoogleSignIn(callbackURL) {
   return response.data;
 }
 
+export async function fetchCurrentUser() {
+  const response = await apiClient.get("/api/v1/auth/me");
+  return response.data;
+}
+
+export async function logoutAccount() {
+  const response = await apiClient.post("/api/v1/auth/logout");
+  return response.data;
+}
+
 export default apiClient;

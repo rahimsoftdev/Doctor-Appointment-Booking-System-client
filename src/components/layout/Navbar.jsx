@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { FaStethoscope } from "react-icons/fa";
-import { FiMenu, FiX } from "react-icons/fi";
+import { FiLayout, FiLogOut, FiMenu, FiX } from "react-icons/fi";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import { useAuth } from "@/context/AuthContext";
+import { getDashboardPath } from "@/lib/auth";
 
 // Primary public navigation items
 const NAV_LINKS = [
@@ -17,10 +19,25 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, isAuthLoading, logout } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Close mobile drawer when a link is clicked
   const closeMenu = () => setIsMenuOpen(false);
+
+  // Clear auth cookie/session and redirect user to login page
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    closeMenu();
+    await logout();
+    setIsLoggingOut(false);
+    router.replace("/login");
+    router.refresh();
+  };
+
+  const dashboardHref = user ? getDashboardPath(user.role) : "/dashboard";
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-surface/95 backdrop-blur-md">
@@ -67,21 +84,46 @@ export default function Navbar() {
           })}
         </ul>
 
-        {/* Desktop right actions: theme toggle + auth links */}
+        {/* Desktop right actions: theme toggle + auth/dashboard actions */}
         <div className="hidden items-center gap-2.5 md:flex">
           <ThemeToggle />
-          <Link
-            href="/login"
-            className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
-          >
-            Login
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
-          >
-            Register
-          </Link>
+          {isAuthLoading ? (
+            <div className="h-9 w-36 animate-pulse rounded-lg bg-surface-muted" />
+          ) : user ? (
+            <>
+              <Link
+                href={dashboardHref}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+              >
+                <FiLayout className="h-4 w-4" />
+                <span>Dashboard</span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60 cursor-pointer"
+              >
+                <FiLogOut className="h-4 w-4" />
+                <span>{isLoggingOut ? "Logging out..." : "Logout"}</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+              >
+                Login
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+              >
+                Register
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile & tablet controls */}
@@ -133,20 +175,46 @@ export default function Navbar() {
             </ul>
 
             <div className="mt-2 grid grid-cols-2 gap-2.5 border-t border-border pt-3">
-              <Link
-                href="/login"
-                onClick={closeMenu}
-                className="rounded-lg border border-border px-4 py-2.5 text-center text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                onClick={closeMenu}
-                className="rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
-              >
-                Register
-              </Link>
+              {isAuthLoading ? (
+                <div className="col-span-2 h-10 animate-pulse rounded-lg bg-surface-muted" />
+              ) : user ? (
+                <>
+                  <Link
+                    href={dashboardHref}
+                    onClick={closeMenu}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+                  >
+                    <FiLayout className="h-4 w-4" />
+                    <span>Dashboard</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={isLoggingOut}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60 cursor-pointer"
+                  >
+                    <FiLogOut className="h-4 w-4" />
+                    <span>{isLoggingOut ? "Logging out..." : "Logout"}</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={closeMenu}
+                    className="rounded-lg border border-border px-4 py-2.5 text-center text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={closeMenu}
+                    className="rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+                  >
+                    Register
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
