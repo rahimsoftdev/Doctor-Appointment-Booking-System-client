@@ -32,7 +32,10 @@ export default function DoctorDashboardPage() {
       title="Welcome to Doctor Dashboard"
       subtitle="Manage incoming appointment requests, your weekly schedule, and patient visits."
       highlights={DOCTOR_HIGHLIGHTS}
-      primaryAction={{ label: "View Public Doctors", href: "/doctors" }}
+      primaryAction={{
+        label: "Manage My Schedule",
+        href: "/dashboard/doctor/schedule",
+      }}
     />
   );
 }

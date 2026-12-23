@@ -9,6 +9,7 @@ import {
   FiCalendar,
   FiChevronLeft,
   FiChevronRight,
+  FiClock,
   FiHome,
   FiLogOut,
   FiUser,
@@ -38,7 +39,14 @@ const ROLE_NAV_LINKS = {
       icon: FiUserPlus,
     },
   ],
-  doctor: [{ label: "Overview", href: "/dashboard/doctor", icon: FiHome }],
+  doctor: [
+    { label: "Overview", href: "/dashboard/doctor", icon: FiHome },
+    {
+      label: "My Schedule",
+      href: "/dashboard/doctor/schedule",
+      icon: FiClock,
+    },
+  ],
   admin: [
     { label: "Overview", href: "/dashboard/admin", icon: FiHome },
     {
