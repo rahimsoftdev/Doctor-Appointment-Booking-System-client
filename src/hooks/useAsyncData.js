@@ -12,20 +12,23 @@ export default function useAsyncData(fetcher, dependencyKey = "default") {
   useEffect(() => {
     let isMounted = true;
 
-    fetcher()
-      .then((result) => {
+    async function loadData() {
+      try {
+        const result = await fetcher();
         if (!isMounted) return;
         setData(result);
         setError("");
-      })
-      .catch(() => {
+      } catch {
         if (!isMounted) return;
         setError("Failed to load data. Please try again.");
-      })
-      .finally(() => {
-        if (!isMounted) return;
-        setLoading(false);
-      });
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadData();
 
     return () => {
       isMounted = false;

@@ -57,8 +57,10 @@ export default function LoginForm() {
     if (!isGoogleSuccess) return;
 
     let active = true;
-    syncGoogleJwtToken()
-      .then((data) => {
+
+    async function completeGoogleSignIn() {
+      try {
+        const data = await syncGoogleJwtToken();
         if (!active) return;
         const loggedInUser = data?.user || null;
         if (loggedInUser) {
@@ -69,14 +71,16 @@ export default function LoginForm() {
           getSafeRedirectTarget(redirectTarget, loggedInUser?.role)
         );
         router.refresh();
-      })
-      .catch((err) => {
+      } catch (err) {
         if (!active) return;
         setServerError(
           err?.response?.data?.message ||
             "Could not complete Google login. Please try again."
         );
-      });
+      }
+    }
+
+    completeGoogleSignIn();
 
     return () => {
       active = false;

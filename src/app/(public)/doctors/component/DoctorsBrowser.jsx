@@ -42,12 +42,9 @@ export default function DoctorsBrowser() {
   const rawPage = Number(searchParams.get("page"));
   const currentPage = Number.isInteger(rawPage) && rawPage >= 1 ? rawPage : 1;
 
-  const [searchInput, setSearchInput] = useState(
-    () => searchParams.get("search") || ""
-  );
-  const [debouncedSearch, setDebouncedSearch] = useState(
-    () => searchParams.get("search") || ""
-  );
+  const urlSearch = searchParams.get("search") || "";
+  const [searchInput, setSearchInput] = useState(urlSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(urlSearch);
 
   const [doctors, setDoctors] = useState([]);
   const [pagination, setPagination] = useState({
@@ -57,15 +54,6 @@ export default function DoctorsBrowser() {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  // Debounce search input before calling backend API
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(searchInput.trim());
-    }, 300);
-
-    return () => clearTimeout(timer);
-  }, [searchInput]);
 
   const updateUrlParams = useCallback(
     (updates) => {
@@ -84,6 +72,19 @@ export default function DoctorsBrowser() {
     },
     [router, searchParams]
   );
+
+  // Debounce search input before calling backend API and syncing URL query
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const trimmed = searchInput.trim();
+      setDebouncedSearch(trimmed);
+      if (trimmed !== urlSearch) {
+        updateUrlParams({ search: trimmed, page: 1 });
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchInput, urlSearch, updateUrlParams]);
 
   const loadDoctors = useCallback(async () => {
     setLoading(true);
@@ -187,11 +188,7 @@ export default function DoctorsBrowser() {
           <input
             type="text"
             value={searchInput}
-            onChange={(e) => {
-              const nextSearch = e.target.value;
-              setSearchInput(nextSearch);
-              updateUrlParams({ search: nextSearch.trim(), page: 1 });
-            }}
+            onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search doctor name, specialty, or chamber..."
             aria-label="Search doctors"
             className="w-full rounded-xl border border-border bg-background py-2.5 pr-9 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
