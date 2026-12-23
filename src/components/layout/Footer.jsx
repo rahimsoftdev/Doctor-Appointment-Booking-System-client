@@ -1,43 +1,16 @@
 import Link from "next/link";
-import {
-  FaFacebook,
-  FaGithub,
-  FaLinkedin,
-  FaStethoscope,
-} from "react-icons/fa";
-import { FiGlobe, FiMail, FiPhone } from "react-icons/fi";
+import { FaStethoscope } from "react-icons/fa";
+import { FiMail, FiPhone } from "react-icons/fi";
+import { CONTACT_DETAILS, SOCIAL_LINKS } from "@/lib/contactInfo";
 
 // Quick navigation links shown in the footer
 const QUICK_LINKS = [
   { label: "Home", href: "/" },
   { label: "Find Doctors", href: "/doctors" },
   { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
   { label: "Login", href: "/login" },
   { label: "Register", href: "/register" },
-];
-
-// External social and portfolio profiles with React Icons
-const SOCIAL_LINKS = [
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/rahimsoftdev/",
-    icon: FaLinkedin,
-  },
-  {
-    label: "Facebook",
-    href: "https://www.facebook.com/rahimsoftdev",
-    icon: FaFacebook,
-  },
-  {
-    label: "Portfolio Website",
-    href: "https://rahimsoftdev.vercel.app/",
-    icon: FiGlobe,
-  },
-  {
-    label: "GitHub",
-    href: "https://github.com/rahimsoftdev",
-    icon: FaGithub,
-  },
 ];
 
 export default function Footer() {
@@ -93,24 +66,24 @@ export default function Footer() {
             <ul className="mt-4 space-y-3 text-sm">
               <li>
                 <Link
-                  href="mailto:webdesignrahim4061@gmail.com"
+                  href={CONTACT_DETAILS.emailHref}
                   className="inline-flex items-center gap-2.5 break-all text-muted-foreground transition-colors hover:text-primary"
                 >
                   <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
                     <FiMail className="h-4 w-4" />
                   </span>
-                  <span>webdesignrahim4061@gmail.com</span>
+                  <span>{CONTACT_DETAILS.email}</span>
                 </Link>
               </li>
               <li>
                 <Link
-                  href="tel:+8801873135444"
+                  href={CONTACT_DETAILS.phoneHref}
                   className="inline-flex items-center gap-2.5 text-muted-foreground transition-colors hover:text-primary"
                 >
                   <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary-soft text-secondary">
                     <FiPhone className="h-4 w-4" />
                   </span>
-                  <span>+8801873135444</span>
+                  <span>{CONTACT_DETAILS.phone}</span>
                 </Link>
               </li>
             </ul>
