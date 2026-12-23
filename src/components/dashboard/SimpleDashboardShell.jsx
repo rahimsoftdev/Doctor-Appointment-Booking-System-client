@@ -24,10 +24,8 @@ export default function SimpleDashboardShell({
   };
 
   return (
-    <section className="section-gap">
-      <div className="app-container">
-        <div className="mx-auto max-w-4xl space-y-6">
-          {/* Header card */}
+    <div className="mx-auto max-w-5xl space-y-6">
+      {/* Header card */}
           <div className="rounded-3xl border border-border bg-surface p-6 shadow-sm sm:p-8">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="text-center sm:text-left">
@@ -117,8 +115,6 @@ export default function SimpleDashboardShell({
               </Link>
             )}
           </div>
-        </div>
-      </div>
-    </section>
+    </div>
   );
 }
