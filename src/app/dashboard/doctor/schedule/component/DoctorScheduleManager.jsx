@@ -118,6 +118,7 @@ export default function DoctorScheduleManager() {
   const [timeSlots, setTimeSlots] = useState([]);
   const [blockedDates, setBlockedDates] = useState([]);
   const [isAvailable, setIsAvailable] = useState(false);
+  const [hasTouchedAvailability, setHasTouchedAvailability] = useState(false);
 
   const [customTime, setCustomTime] = useState("");
   const [newBlockedDate, setNewBlockedDate] = useState("");
@@ -153,6 +154,7 @@ export default function DoctorScheduleManager() {
       setTimeSlots(doc.timeSlots || []);
       setBlockedDates(doc.blockedDates || []);
       setIsAvailable(Boolean(doc.isAvailable));
+      setHasTouchedAvailability(false);
       reset({
         consultationFee: String(doc.consultationFee ?? ""),
         chamberAddress: doc.chamberAddress || "",
@@ -209,25 +211,45 @@ export default function DoctorScheduleManager() {
     };
   }, [applyDoctorState]);
 
+  const maybeAutoEnableAvailability = (nextDays, nextSlots) => {
+    const hadSavedSchedule =
+      (doctor?.availableDays?.length || 0) > 0 &&
+      (doctor?.timeSlots?.length || 0) > 0;
+    if (
+      !hasTouchedAvailability &&
+      !hadSavedSchedule &&
+      nextDays.length > 0 &&
+      nextSlots.length > 0
+    ) {
+      setIsAvailable(true);
+    }
+  };
+
   const toggleDay = (day) => {
     setSaveSuccess("");
-    setAvailableDays((prev) => {
-      const exists = prev.includes(day);
-      const next = exists ? prev.filter((d) => d !== day) : [...prev, day];
-      return WEEK_DAY_KEYS.filter((d) => next.includes(d));
-    });
+    const exists = availableDays.includes(day);
+    const unordered = exists
+      ? availableDays.filter((d) => d !== day)
+      : [...availableDays, day];
+    const nextDays = WEEK_DAY_KEYS.filter((d) => unordered.includes(d));
+    setAvailableDays(nextDays);
+    maybeAutoEnableAvailability(nextDays, timeSlots);
   };
 
   const selectAllWeekdays = () => {
     setSaveSuccess("");
-    setAvailableDays(["Sat", "Sun", "Mon", "Tue", "Wed", "Thu"]);
+    const nextDays = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu"];
+    setAvailableDays(nextDays);
+    maybeAutoEnableAvailability(nextDays, timeSlots);
   };
 
   const toggleSlot = (slot) => {
     setSaveSuccess("");
-    setTimeSlots((prev) =>
-      prev.includes(slot) ? prev.filter((s) => s !== slot) : [...prev, slot]
-    );
+    const nextSlots = timeSlots.includes(slot)
+      ? timeSlots.filter((s) => s !== slot)
+      : [...timeSlots, slot];
+    setTimeSlots(nextSlots);
+    maybeAutoEnableAvailability(availableDays, nextSlots);
   };
 
   const handleAddCustomTime = () => {
@@ -235,9 +257,11 @@ export default function DoctorScheduleManager() {
     if (!formatted) return;
 
     setSaveSuccess("");
-    setTimeSlots((prev) =>
-      prev.includes(formatted) ? prev : [...prev, formatted]
-    );
+    const nextSlots = timeSlots.includes(formatted)
+      ? timeSlots
+      : [...timeSlots, formatted];
+    setTimeSlots(nextSlots);
+    maybeAutoEnableAvailability(availableDays, nextSlots);
     setCustomTime("");
   };
 
@@ -856,6 +880,7 @@ export default function DoctorScheduleManager() {
                   aria-label="Toggle accepting patient appointments"
                   onClick={() => {
                     setSaveSuccess("");
+                    setHasTouchedAvailability(true);
                     setIsAvailable((prev) => !prev);
                   }}
                   className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
