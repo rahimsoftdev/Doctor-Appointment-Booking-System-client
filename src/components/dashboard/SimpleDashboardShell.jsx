@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FiArrowRight, FiLogOut, FiShield, FiUser } from "react-icons/fi";
@@ -56,9 +57,20 @@ export default function SimpleDashboardShell({
 
             {/* Signed-in account summary */}
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4 rounded-2xl border border-border bg-background px-4 py-3.5 text-sm sm:justify-start">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-secondary-soft text-secondary">
-                <FiUser className="h-4 w-4" />
-              </span>
+              {user?.image ? (
+                <Image
+                  src={user.image}
+                  alt={user.name || "User profile photo"}
+                  width={40}
+                  height={40}
+                  unoptimized
+                  className="h-10 w-10 rounded-full border border-border object-cover"
+                />
+              ) : (
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-secondary-soft text-secondary">
+                  <FiUser className="h-4 w-4" />
+                </span>
+              )}
               <div className="text-center sm:text-left">
                 <p className="font-semibold text-foreground">{user?.name}</p>
                 <p className="text-xs text-muted-foreground">{user?.email}</p>

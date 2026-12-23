@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import {
+  FiCamera,
   FiCheckCircle,
   FiEye,
   FiEyeOff,
@@ -13,12 +14,16 @@ import {
   FiMail,
   FiMapPin,
   FiPhone,
+  FiTrash2,
   FiUser,
 } from "react-icons/fi";
-import { registerAccount } from "@/lib/api";
+import { registerAccount, uploadImageToImgbb } from "@/lib/api";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
 import { useAuth } from "@/context/AuthContext";
 import { getDashboardPath, getSafeRedirectTarget } from "@/lib/auth";
+
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_IMAGE_SIZE_BYTES = 2 * 1024 * 1024; // 2MB limit
 
 // Simple split Register page: image on left (desktop only), clean form on right
 export default function RegisterForm() {
@@ -26,10 +31,18 @@ export default function RegisterForm() {
   const searchParams = useSearchParams();
   const { user, isAuthLoading, setUser } = useAuth();
   const redirectTarget = searchParams.get("redirect");
+  const fileInputRef = useRef(null);
 
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+
+  // Optional profile image upload + preview state
+  const [selectedImageFile, setSelectedImageFile] = useState(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState("");
+  const [uploadedImageUrl, setUploadedImageUrl] = useState("");
+  const [imageError, setImageError] = useState("");
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   const {
     register,
@@ -52,18 +65,76 @@ export default function RegisterForm() {
     router.replace(getDashboardPath(user.role));
   }, [isAuthLoading, user, router]);
 
-  // Handle registration with email, password, phone, and address
+  // Revoke local object URL when preview changes or component unmounts
+  useEffect(() => {
+    return () => {
+      if (imagePreviewUrl) {
+        URL.revokeObjectURL(imagePreviewUrl);
+      }
+    };
+  }, [imagePreviewUrl]);
+
+  // Validate selected file and generate an instant small avatar preview
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0];
+    setImageError("");
+    setServerError("");
+
+    if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setImageError("Please select a JPG, PNG, or WebP image.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE_BYTES) {
+      setImageError("Image size must be 2MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
+    setSelectedImageFile(file);
+    setUploadedImageUrl("");
+    setImagePreviewUrl(URL.createObjectURL(file));
+  };
+
+  // Remove selected photo and reset file input
+  const handleRemoveImage = () => {
+    setSelectedImageFile(null);
+    setUploadedImageUrl("");
+    setImagePreviewUrl("");
+    setImageError("");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  // Handle registration with optional ImgBB photo upload + account fields
   const onSubmit = async (values) => {
     setServerError("");
     setSuccessMessage("");
 
     try {
+      let profileImageUrl = uploadedImageUrl;
+
+      if (selectedImageFile && !profileImageUrl) {
+        setIsUploadingImage(true);
+        try {
+          profileImageUrl = await uploadImageToImgbb(selectedImageFile);
+          setUploadedImageUrl(profileImageUrl);
+        } finally {
+          setIsUploadingImage(false);
+        }
+      }
+
       const data = await registerAccount({
         name: values.name.trim(),
         email: values.email.trim(),
         phone: values.phone.trim(),
         address: values.address.trim(),
         password: values.password,
+        ...(profileImageUrl ? { image: profileImageUrl } : {}),
       });
 
       const createdUser = data?.user || null;
@@ -79,6 +150,7 @@ export default function RegisterForm() {
     } catch (err) {
       setServerError(
         err?.response?.data?.message ||
+          err?.message ||
           "Could not create account. Please check your details and try again."
       );
     }
@@ -134,6 +206,75 @@ export default function RegisterForm() {
             noValidate
             className="mt-6 space-y-4"
           >
+            {/* Optional Profile Photo Upload + Small Circular Preview */}
+            <div className="flex flex-col gap-3 rounded-2xl border border-border bg-background/70 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3.5">
+                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-muted text-muted-foreground">
+                  {imagePreviewUrl ? (
+                    <Image
+                      src={imagePreviewUrl}
+                      alt="Selected profile photo preview"
+                      width={56}
+                      height={56}
+                      unoptimized
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <FiCamera className="h-5 w-5" />
+                  )}
+                </div>
+
+                <div>
+                  <p className="text-sm font-semibold text-foreground">
+                    Profile Photo{" "}
+                    <span className="text-xs font-normal text-muted-foreground">
+                      (Optional)
+                    </span>
+                  </p>
+                  <p className="max-w-[180px] truncate text-xs text-muted-foreground">
+                    {selectedImageFile
+                      ? selectedImageFile.name
+                      : "JPG, PNG or WebP (Max 2MB)"}
+                  </p>
+                  {imageError && (
+                    <p className="mt-0.5 text-xs font-medium text-red-500">
+                      {imageError}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  ref={fileInputRef}
+                  id="reg-photo"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleImageChange}
+                  className="sr-only"
+                />
+                <label
+                  htmlFor="reg-photo"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary cursor-pointer"
+                >
+                  <FiCamera className="h-3.5 w-3.5" />
+                  <span>{imagePreviewUrl ? "Change" : "Upload Photo"}</span>
+                </label>
+
+                {imagePreviewUrl && (
+                  <button
+                    type="button"
+                    onClick={handleRemoveImage}
+                    aria-label="Remove selected photo"
+                    className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-2.5 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:border-red-500/50 hover:text-red-500 cursor-pointer"
+                  >
+                    <FiTrash2 className="h-3.5 w-3.5" />
+                    <span>Remove</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
             {/* Full Name & Email */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
@@ -349,10 +490,14 @@ export default function RegisterForm() {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isUploadingImage}
               className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-60 cursor-pointer"
             >
-              {isSubmitting ? "Creating account..." : "Create Account"}
+              {isUploadingImage
+                ? "Uploading photo..."
+                : isSubmitting
+                  ? "Creating account..."
+                  : "Create Account"}
             </button>
           </form>
 

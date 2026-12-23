@@ -11,6 +11,13 @@ const nextConfig = {
       },
     },
   },
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "i.ibb.co" },
+      { protocol: "https", hostname: "i.ibb.co.com" },
+      { protocol: "https", hostname: "lh3.googleusercontent.com" },
+    ],
+  },
   // Proxy Better Auth routes through Next.js so Google OAuth uses frontend origin
   async rewrites() {
     const backendUrl =

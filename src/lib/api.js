@@ -63,4 +63,30 @@ export async function logoutAccount() {
   return response.data;
 }
 
+// Upload selected profile image to ImgBB and return hosted image URL
+export async function uploadImageToImgbb(file) {
+  const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY?.trim();
+  if (!apiKey) {
+    throw new Error(
+      "ImgBB API key is missing. Add NEXT_PUBLIC_IMGBB_API_KEY in frontend/.env.local."
+    );
+  }
+
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const response = await axios.post(
+    `https://api.imgbb.com/1/upload?key=${encodeURIComponent(apiKey)}`,
+    formData
+  );
+
+  const uploadedUrl =
+    response.data?.data?.display_url || response.data?.data?.url;
+  if (!uploadedUrl) {
+    throw new Error("ImgBB did not return an image URL. Please try again.");
+  }
+
+  return uploadedUrl;
+}
+
 export default apiClient;
