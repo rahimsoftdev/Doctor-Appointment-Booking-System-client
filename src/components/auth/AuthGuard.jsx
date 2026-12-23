@@ -3,9 +3,9 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { getDashboardPath } from "@/lib/auth";
+import { ROLE_DASHBOARD_MAP, getDashboardPath } from "@/lib/auth";
 
-// Protects dashboard routes: requires valid session and matching role
+// Protects dashboard routes: requires valid session and optional matching role
 export default function AuthGuard({ allowedRoles, children }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -23,7 +23,10 @@ export default function AuthGuard({ allowedRoles, children }) {
     }
 
     if (!isRoleAllowed) {
-      router.replace(getDashboardPath(user.role));
+      const targetPath = ROLE_DASHBOARD_MAP[user.role]
+        ? getDashboardPath(user.role)
+        : "/";
+      router.replace(targetPath === pathname ? "/" : targetPath);
     }
   }, [isAuthLoading, user, isRoleAllowed, pathname, router]);
 
@@ -31,14 +34,14 @@ export default function AuthGuard({ allowedRoles, children }) {
     return (
       <section className="py-16">
         <div className="app-container">
-          <div className="mx-auto flex min-h-[320px] max-w-3xl flex-col items-center justify-center rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
+          <div
+            role="status"
+            aria-live="polite"
+            className="mx-auto flex min-h-[320px] max-w-3xl flex-col items-center justify-center rounded-3xl border border-border bg-surface p-8 text-center shadow-sm"
+          >
             <div className="h-9 w-9 animate-spin rounded-full border-3 border-primary border-t-transparent" />
             <p className="mt-4 text-sm font-medium text-muted-foreground">
-              {isAuthLoading
-                ? "Verifying your access..."
-                : !user
-                  ? "Redirecting to login..."
-                  : "Redirecting to your dashboard..."}
+              Loading...
             </p>
           </div>
         </div>

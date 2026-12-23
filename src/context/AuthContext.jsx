@@ -12,7 +12,7 @@ import { fetchCurrentUser, logoutAccount } from "@/lib/api";
 
 const AuthContext = createContext(null);
 
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 const getHydratedSnapshot = () => true;
 const getServerHydratedSnapshot = () => false;
 

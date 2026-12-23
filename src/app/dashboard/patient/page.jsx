@@ -1,5 +1,7 @@
-import AuthGuard from "@/components/auth/AuthGuard";
 import SimpleDashboardShell from "@/components/dashboard/SimpleDashboardShell";
+
+// Client-side AuthGuard intentionally withholds protected segments until auth resolves
+export const instant = false;
 
 export const metadata = {
   title: "Patient Dashboard | MediCare",
@@ -26,13 +28,11 @@ const PATIENT_HIGHLIGHTS = [
 
 export default function PatientDashboardPage() {
   return (
-    <AuthGuard allowedRoles={["patient"]}>
-      <SimpleDashboardShell
-        title="Welcome to Patient Dashboard"
-        subtitle="Browse doctors, book available time slots, and track your upcoming visits."
-        highlights={PATIENT_HIGHLIGHTS}
-        primaryAction={{ label: "Find Doctors", href: "/doctors" }}
-      />
-    </AuthGuard>
+    <SimpleDashboardShell
+      title="Welcome to Patient Dashboard"
+      subtitle="Browse doctors, book available time slots, and track your upcoming visits."
+      highlights={PATIENT_HIGHLIGHTS}
+      primaryAction={{ label: "Find Doctors", href: "/doctors" }}
+    />
   );
 }
