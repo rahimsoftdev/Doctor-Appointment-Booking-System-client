@@ -48,6 +48,7 @@ export default function ThemeToggle() {
     <button
       type="button"
       onClick={handleToggle}
+      suppressHydrationWarning
       aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface-muted text-foreground transition-colors hover:border-primary hover:text-primary cursor-pointer"
