@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   FiAlertCircle,
   FiCheck,
@@ -23,8 +24,10 @@ const STATUS_TABS = [
   { label: "Pending", value: "Pending" },
   { label: "Approved", value: "Approved" },
   { label: "Rejected", value: "Rejected" },
-  { label: "All", value: "" },
+  { label: "All", value: "all" },
 ];
+
+const VALID_TAB_VALUES = new Set(["Pending", "Approved", "Rejected", "all"]);
 
 const STATUS_BADGE_CLASSES = {
   Pending:
@@ -62,16 +65,25 @@ function ApplicantAvatar({ name, image }) {
   );
 }
 
-// Responsive Admin workspace with confirmation modal for Approve & Reject
+// Responsive Admin workspace with URL query-param persistence & confirmation modal
 export default function DoctorApplicationsManager() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const rawStatus = searchParams.get("status");
+  const statusFilter = VALID_TAB_VALUES.has(rawStatus) ? rawStatus : "Pending";
+  const apiStatus = statusFilter === "all" ? "" : statusFilter;
+
+  const rawPage = Number(searchParams.get("page"));
+  const page = Number.isInteger(rawPage) && rawPage >= 1 ? rawPage : 1;
+
   const [applications, setApplications] = useState([]);
   const [pagination, setPagination] = useState({
     total: 0,
     page: 1,
     totalPages: 1,
   });
-  const [statusFilter, setStatusFilter] = useState("Pending");
-  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -82,13 +94,31 @@ export default function DoctorApplicationsManager() {
   const [rejectionReason, setRejectionReason] = useState("");
   const [isSubmittingAction, setIsSubmittingAction] = useState(false);
 
-  const loadApplications = useCallback(async (targetStatus, targetPage) => {
+  const updateQueryParams = useCallback(
+    (nextStatus, nextPage) => {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("status", nextStatus);
+      if (nextPage > 1) {
+        params.set("page", String(nextPage));
+      } else {
+        params.delete("page");
+      }
+
+      const queryString = params.toString();
+      router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
+        scroll: false,
+      });
+    },
+    [pathname, router, searchParams]
+  );
+
+  const loadApplications = useCallback(async (targetApiStatus, targetPage) => {
     setLoading(true);
     setError("");
 
     try {
       const data = await fetchDoctorApplications({
-        status: targetStatus,
+        status: targetApiStatus,
         page: targetPage,
         limit: 10,
       });
@@ -119,7 +149,7 @@ export default function DoctorApplicationsManager() {
 
       try {
         const data = await fetchDoctorApplications({
-          status: statusFilter,
+          status: apiStatus,
           page,
           limit: 10,
         });
@@ -150,7 +180,7 @@ export default function DoctorApplicationsManager() {
     return () => {
       active = false;
     };
-  }, [statusFilter, page]);
+  }, [apiStatus, page]);
 
   // Lock background page scrolling and handle Escape while confirmation modal is open
   useEffect(() => {
@@ -175,9 +205,13 @@ export default function DoctorApplicationsManager() {
   }, [confirmModal, isSubmittingAction]);
 
   const handleFilterChange = (nextStatus) => {
-    setStatusFilter(nextStatus);
-    setPage(1);
     setExpandedId("");
+    updateQueryParams(nextStatus, 1);
+  };
+
+  const handlePageChange = (nextPage) => {
+    setExpandedId("");
+    updateQueryParams(statusFilter, nextPage);
   };
 
   const openApproveModal = (application) => {
@@ -220,7 +254,7 @@ export default function DoctorApplicationsManager() {
 
       setConfirmModal(null);
       setRejectionReason("");
-      await loadApplications(statusFilter, page);
+      await loadApplications(apiStatus, page);
     } catch (err) {
       setError(
         err?.response?.data?.message ||
@@ -249,7 +283,7 @@ export default function DoctorApplicationsManager() {
 
             <button
               type="button"
-              onClick={() => loadApplications(statusFilter, page)}
+              onClick={() => loadApplications(apiStatus, page)}
               disabled={loading}
               aria-label="Refresh applications"
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-60 cursor-pointer sm:w-auto"
@@ -283,7 +317,7 @@ export default function DoctorApplicationsManager() {
             </div>
 
             <p className="text-xs font-medium text-muted-foreground">
-              Total {statusFilter ? statusFilter.toLowerCase() : ""}:{" "}
+              Total {apiStatus ? apiStatus.toLowerCase() : "applications"}:{" "}
               <span className="font-bold text-foreground">
                 {pagination.total}
               </span>
@@ -307,7 +341,7 @@ export default function DoctorApplicationsManager() {
             </div>
             <button
               type="button"
-              onClick={() => loadApplications(statusFilter, page)}
+              onClick={() => loadApplications(apiStatus, page)}
               className="text-xs font-semibold underline cursor-pointer"
             >
               Retry
@@ -334,7 +368,7 @@ export default function DoctorApplicationsManager() {
               <FiFileText className="h-6 w-6" />
             </span>
             <h2 className="mt-4 text-base font-bold text-foreground sm:text-lg">
-              No {statusFilter ? statusFilter.toLowerCase() : ""} applications
+              No {apiStatus ? apiStatus.toLowerCase() : ""} applications
             </h2>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
               Submitted doctor applications matching this filter will appear here.
@@ -622,7 +656,7 @@ export default function DoctorApplicationsManager() {
             <button
               type="button"
               disabled={page <= 1}
-              onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+              onClick={() => handlePageChange(Math.max(1, page - 1))}
               className="rounded-lg border border-border bg-background px-3 py-1.5 text-foreground disabled:opacity-50 cursor-pointer"
             >
               Previous
@@ -634,7 +668,7 @@ export default function DoctorApplicationsManager() {
               type="button"
               disabled={page >= pagination.totalPages}
               onClick={() =>
-                setPage((prev) => Math.min(pagination.totalPages, prev + 1))
+                handlePageChange(Math.min(pagination.totalPages, page + 1))
               }
               className="rounded-lg border border-border bg-background px-3 py-1.5 text-foreground disabled:opacity-50 cursor-pointer"
             >
