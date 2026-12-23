@@ -3,19 +3,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   FiAlertCircle,
   FiArrowLeft,
   FiAward,
   FiBriefcase,
   FiCalendar,
-  FiCheckCircle,
   FiClock,
+  FiCreditCard,
   FiMapPin,
   FiRefreshCw,
   FiStar,
 } from "react-icons/fi";
+import { useAuth } from "@/context/AuthContext";
 import { fetchPublicDoctorById } from "@/service/doctorService";
+import { createCheckoutSession } from "@/service/paymentService";
 
 function getTodayDateString() {
   const now = new Date();
@@ -25,14 +28,21 @@ function getTodayDateString() {
   return `${year}-${month}-${day}`;
 }
 
-// Public Doctor Details & Slot Availability Viewer (connected to GET /api/v1/doctors/:id)
+// Public Doctor Details & Stripe Slot Booking (saves to DB only after Stripe payment succeeds)
 export default function DoctorDetailsView({ doctorId }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { user } = useAuth();
+
+  const isPaymentCancelled = searchParams.get("payment") === "cancelled";
+
   const [selectedDate, setSelectedDate] = useState(getTodayDateString);
   const [doctor, setDoctor] = useState(null);
   const [availability, setAvailability] = useState(null);
   const [selectedSlot, setSelectedSlot] = useState("");
   const [symptoms, setSymptoms] = useState("");
-  const [bookingNotice, setBookingNotice] = useState("");
+  const [bookingError, setBookingError] = useState("");
+  const [isRedirectingToStripe, setIsRedirectingToStripe] = useState(false);
 
   const [imgError, setImgError] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -51,6 +61,7 @@ export default function DoctorDetailsView({ doctorId }) {
 
       try {
         const data = await fetchPublicDoctorById(doctorId, targetDate);
+        hasLoadedDoctorRef.current = true;
         setDoctor(data?.doctor || null);
         setAvailability(data?.availability || null);
         setSelectedSlot("");
@@ -108,16 +119,66 @@ export default function DoctorDetailsView({ doctorId }) {
   const handleDateChange = (nextDate) => {
     setSelectedDate(nextDate);
     setSelectedSlot("");
-    setBookingNotice("");
+    setBookingError("");
   };
 
-  const handleBookingPreview = (event) => {
+  const handleBookAndPay = async (event) => {
     event.preventDefault();
-    if (!selectedSlot) return;
+    setBookingError("");
 
-    setBookingNotice(
-      `Selected ${selectedDate} at ${selectedSlot}. Appointment booking API will be connected next!`
-    );
+    if (!user) {
+      router.push(`/login?redirect=${encodeURIComponent(`/doctors/${doctorId}`)}`);
+      return;
+    }
+
+    if (user.role !== "patient") {
+      setBookingError("Only patient accounts can book appointments.");
+      return;
+    }
+
+    if (!selectedDate) {
+      setBookingError("Please choose an appointment date.");
+      return;
+    }
+
+    if (!selectedSlot) {
+      setBookingError("Please select an available time slot.");
+      return;
+    }
+
+    const trimmedSymptoms = symptoms.trim();
+    if (trimmedSymptoms.length < 5) {
+      setBookingError(
+        "Please describe your symptoms or reason (at least 5 characters)."
+      );
+      return;
+    }
+
+    setIsRedirectingToStripe(true);
+    try {
+      const data = await createCheckoutSession({
+        doctorId,
+        appointmentDate: selectedDate,
+        timeSlot: selectedSlot,
+        symptoms: trimmedSymptoms,
+      });
+
+      if (data?.url) {
+        window.location.href = data.url;
+        return;
+      }
+
+      setBookingError("Could not open Stripe checkout. Please try again.");
+      setIsRedirectingToStripe(false);
+    } catch (err) {
+      const firstValidationError = err?.response?.data?.errors?.[0]?.message;
+      setBookingError(
+        firstValidationError ||
+          err?.response?.data?.message ||
+          "Could not start payment. Please try again."
+      );
+      setIsRedirectingToStripe(false);
+    }
   };
 
   if (loading) {
@@ -176,6 +237,15 @@ export default function DoctorDetailsView({ doctorId }) {
         <FiArrowLeft className="h-4 w-4" />
         <span>Back to All Doctors</span>
       </Link>
+
+      {isPaymentCancelled && (
+        <div className="flex items-center gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-medium text-amber-700 dark:text-amber-300 sm:text-sm">
+          <FiAlertCircle className="h-4 w-4 shrink-0" />
+          <span>
+            Payment was cancelled. No appointment was booked or saved.
+          </span>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Doctor Profile Details */}
@@ -291,10 +361,10 @@ export default function DoctorDetailsView({ doctorId }) {
           </div>
         </div>
 
-        {/* Right: Date & Available Slot Selector */}
+        {/* Right: Date & Available Slot Selector + Stripe Checkout Trigger */}
         <aside className="lg:col-span-5">
           <form
-            onSubmit={handleBookingPreview}
+            onSubmit={handleBookAndPay}
             className="space-y-5 rounded-3xl border border-border bg-surface p-6 shadow-xs lg:sticky lg:top-24"
           >
             <div>
@@ -306,7 +376,7 @@ export default function DoctorDetailsView({ doctorId }) {
                 Choose Date &amp; Time Slot
               </h2>
               <p className="mt-1 text-xs text-muted-foreground">
-                Select an appointment date to check available slots for{" "}
+                Complete secure Stripe payment to confirm your slot with{" "}
                 {doctor.name}.
               </p>
             </div>
@@ -388,7 +458,7 @@ export default function DoctorDetailsView({ doctorId }) {
                         disabled={slot.isBooked}
                         onClick={() => {
                           setSelectedSlot(slot.time);
-                          setBookingNotice("");
+                          setBookingError("");
                         }}
                         className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
                           slot.isBooked
@@ -417,28 +487,38 @@ export default function DoctorDetailsView({ doctorId }) {
               <textarea
                 id="booking-symptoms"
                 rows={3}
+                maxLength={500}
                 value={symptoms}
-                onChange={(e) => setSymptoms(e.target.value)}
+                onChange={(e) => {
+                  setSymptoms(e.target.value);
+                  setBookingError("");
+                }}
                 placeholder="Briefly describe your symptoms or reason for visit..."
                 className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
               />
             </div>
 
-            {bookingNotice && (
-              <div className="flex items-start gap-2 rounded-xl border border-secondary/30 bg-secondary-soft px-3.5 py-3 text-xs font-medium text-secondary">
-                <FiCheckCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{bookingNotice}</span>
-              </div>
+            {bookingError && (
+              <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-500">
+                {bookingError}
+              </p>
             )}
 
             <button
               type="submit"
-              disabled={!selectedSlot}
-              className="w-full rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+              disabled={!selectedSlot || isRedirectingToStripe}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
-              {selectedSlot
-                ? `Book Slot (${selectedSlot}) • ৳${doctor.consultationFee}`
-                : "Select a Time Slot to Continue"}
+              <FiCreditCard className="h-4 w-4" />
+              <span>
+                {isRedirectingToStripe
+                  ? "Redirecting to Stripe..."
+                  : !user
+                    ? "Login to Book & Pay"
+                    : selectedSlot
+                      ? `Book & Pay Now (${selectedSlot}) • ৳${doctor.consultationFee}`
+                      : "Select a Time Slot to Continue"}
+              </span>
             </button>
           </form>
         </aside>
