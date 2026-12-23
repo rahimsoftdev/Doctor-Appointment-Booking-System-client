@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   FiAlertCircle,
@@ -10,114 +10,198 @@ import {
   FiSearch,
   FiX,
 } from "react-icons/fi";
-import { fetchDoctors } from "@/lib/api";
+import { fetchPublicDoctors } from "@/service/doctorService";
 import { SPECIALTIES } from "@/lib/specialties";
-import useAsyncData from "@/hooks/useAsyncData";
 import DoctorCard from "@/components/doctors/DoctorCard";
 
 const ITEMS_PER_PAGE = 8;
 const VALID_SPECIALTIES = SPECIALTIES.map((s) => s.name);
+const WEEK_DAYS = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
 
-// Clean, simple doctors listing: search, specialty filter, sort & pagination
+const SORT_OPTIONS = {
+  rating_desc: { sortBy: "rating", order: "desc" },
+  fee_asc: { sortBy: "consultationFee", order: "asc" },
+  fee_desc: { sortBy: "consultationFee", order: "desc" },
+  exp_desc: { sortBy: "experienceYears", order: "desc" },
+};
+
+// Server-side doctors listing connected to GET /api/v1/doctors
 export default function DoctorsBrowser() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Keep selected specialty synced with URL query (?specialization=...)
   const rawSpec = searchParams.get("specialization") || "All";
   const specialization = VALID_SPECIALTIES.includes(rawSpec) ? rawSpec : "All";
 
-  const { data, loading, error, retry } = useAsyncData(fetchDoctors, "doctors");
-  const doctors = useMemo(() => data || [], [data]);
+  const rawDay = searchParams.get("day") || "";
+  const dayFilter = WEEK_DAYS.includes(rawDay) ? rawDay : "";
 
-  const [search, setSearch] = useState(() => searchParams.get("search") || "");
-  const [sortBy, setSortBy] = useState("rating_desc");
-  const [currentPage, setCurrentPage] = useState(1);
+  const rawSort = searchParams.get("sort") || "rating_desc";
+  const sortKey = SORT_OPTIONS[rawSort] ? rawSort : "rating_desc";
 
-  // Sync specialty selection with URL query string
-  const handleSelectSpecialty = (specName) => {
-    setCurrentPage(1);
-    const params = new URLSearchParams(searchParams.toString());
-    if (specName === "All") {
-      params.delete("specialization");
-    } else {
-      params.set("specialization", specName);
+  const rawPage = Number(searchParams.get("page"));
+  const currentPage = Number.isInteger(rawPage) && rawPage >= 1 ? rawPage : 1;
+
+  const [searchInput, setSearchInput] = useState(
+    () => searchParams.get("search") || ""
+  );
+  const [debouncedSearch, setDebouncedSearch] = useState(
+    () => searchParams.get("search") || ""
+  );
+
+  const [doctors, setDoctors] = useState([]);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    page: 1,
+    totalPages: 1,
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Debounce search input before calling backend API
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput.trim());
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  const updateUrlParams = useCallback(
+    (updates) => {
+      const params = new URLSearchParams(searchParams.toString());
+
+      Object.entries(updates).forEach(([key, value]) => {
+        if (!value || value === "All" || (key === "page" && value <= 1)) {
+          params.delete(key);
+        } else {
+          params.set(key, String(value));
+        }
+      });
+
+      const qs = params.toString();
+      router.replace(qs ? `/doctors?${qs}` : "/doctors", { scroll: false });
+    },
+    [router, searchParams]
+  );
+
+  const loadDoctors = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    const { sortBy, order } = SORT_OPTIONS[sortKey];
+
+    try {
+      const data = await fetchPublicDoctors({
+        search: debouncedSearch,
+        specialization: specialization === "All" ? "" : specialization,
+        day: dayFilter,
+        sortBy,
+        order,
+        page: currentPage,
+        limit: ITEMS_PER_PAGE,
+      });
+
+      setDoctors(data?.doctors || []);
+      setPagination(
+        data?.pagination || {
+          total: 0,
+          page: currentPage,
+          totalPages: 1,
+        }
+      );
+    } catch (err) {
+      setError(
+        err?.response?.data?.message ||
+          "Failed to load doctors. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
-    const qs = params.toString();
-    router.replace(qs ? `/doctors?${qs}` : "/doctors", { scroll: false });
-  };
+  }, [debouncedSearch, specialization, dayFilter, sortKey, currentPage]);
 
-  // Apply search, specialty filter, and sorting
-  const filteredDoctors = useMemo(() => {
-    const query = search.trim().toLowerCase();
+  useEffect(() => {
+    let active = true;
 
-    const list = doctors.filter((doc) => {
-      const matchesSearch =
-        !query ||
-        doc.name.toLowerCase().includes(query) ||
-        doc.specialization.toLowerCase().includes(query) ||
-        doc.qualification.toLowerCase().includes(query);
+    async function fetchDoctorsList() {
+      setLoading(true);
+      setError("");
+      const { sortBy, order } = SORT_OPTIONS[sortKey];
 
-      const matchesSpec =
-        specialization === "All" || doc.specialization === specialization;
+      try {
+        const data = await fetchPublicDoctors({
+          search: debouncedSearch,
+          specialization: specialization === "All" ? "" : specialization,
+          day: dayFilter,
+          sortBy,
+          order,
+          page: currentPage,
+          limit: ITEMS_PER_PAGE,
+        });
+        if (!active) return;
+        setDoctors(data?.doctors || []);
+        setPagination(
+          data?.pagination || {
+            total: 0,
+            page: currentPage,
+            totalPages: 1,
+          }
+        );
+      } catch (err) {
+        if (!active) return;
+        setError(
+          err?.response?.data?.message ||
+            "Failed to load doctors. Please try again."
+        );
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
 
-      return matchesSearch && matchesSpec;
-    });
+    fetchDoctorsList();
 
-    return [...list].sort((a, b) => {
-      if (sortBy === "fee_asc") return a.consultationFee - b.consultationFee;
-      if (sortBy === "fee_desc") return b.consultationFee - a.consultationFee;
-      if (sortBy === "exp_desc") return b.experienceYears - a.experienceYears;
-      return b.rating - a.rating;
-    });
-  }, [doctors, search, specialization, sortBy]);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredDoctors.length / ITEMS_PER_PAGE)
-  );
-  const safePage = Math.min(currentPage, totalPages);
-  const paginatedDoctors = filteredDoctors.slice(
-    (safePage - 1) * ITEMS_PER_PAGE,
-    safePage * ITEMS_PER_PAGE
-  );
+    return () => {
+      active = false;
+    };
+  }, [debouncedSearch, specialization, dayFilter, sortKey, currentPage]);
 
   const hasActiveFilters =
-    search.trim() !== "" ||
+    searchInput.trim() !== "" ||
     specialization !== "All" ||
-    sortBy !== "rating_desc";
+    dayFilter !== "" ||
+    sortKey !== "rating_desc";
 
   const resetFilters = () => {
-    setSearch("");
-    setSortBy("rating_desc");
-    setCurrentPage(1);
+    setSearchInput("");
+    setDebouncedSearch("");
     router.replace("/doctors", { scroll: false });
   };
 
   return (
     <div className="space-y-5">
-      {/* Single clean search + category + sort bar */}
-      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-border bg-surface p-3.5 shadow-xs sm:p-4 md:grid-cols-12">
-        {/* Search input */}
-        <div className="relative md:col-span-6">
+      {/* Search + Specialty + Day + Sort Filter Bar */}
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-border bg-surface p-3.5 shadow-xs sm:grid-cols-2 sm:p-4 lg:grid-cols-12">
+        <div className="relative sm:col-span-2 lg:col-span-5">
           <FiSearch className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
-            value={search}
+            value={searchInput}
             onChange={(e) => {
-              setSearch(e.target.value);
-              setCurrentPage(1);
+              const nextSearch = e.target.value;
+              setSearchInput(nextSearch);
+              updateUrlParams({ search: nextSearch.trim(), page: 1 });
             }}
-            placeholder="Search doctor name or specialty..."
+            placeholder="Search doctor name, specialty, or chamber..."
             aria-label="Search doctors"
             className="w-full rounded-xl border border-border bg-background py-2.5 pr-9 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
           />
-          {search && (
+          {searchInput && (
             <button
               type="button"
               onClick={() => {
-                setSearch("");
-                setCurrentPage(1);
+                setSearchInput("");
+                updateUrlParams({ search: "", page: 1 });
               }}
               aria-label="Clear search"
               className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
@@ -127,11 +211,12 @@ export default function DoctorsBrowser() {
           )}
         </div>
 
-        {/* Specialty category dropdown (8 Home page categories) */}
-        <div className="md:col-span-3">
+        <div className="lg:col-span-3">
           <select
             value={specialization}
-            onChange={(e) => handleSelectSpecialty(e.target.value)}
+            onChange={(e) =>
+              updateUrlParams({ specialization: e.target.value, page: 1 })
+            }
             aria-label="Filter by medical specialty"
             className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none cursor-pointer"
           >
@@ -144,18 +229,30 @@ export default function DoctorsBrowser() {
           </select>
         </div>
 
-        {/* Sort selector */}
-        <div className="md:col-span-3">
+        <div className="lg:col-span-2">
           <select
-            value={sortBy}
-            onChange={(e) => {
-              setSortBy(e.target.value);
-              setCurrentPage(1);
-            }}
+            value={dayFilter}
+            onChange={(e) => updateUrlParams({ day: e.target.value, page: 1 })}
+            aria-label="Filter by available day"
+            className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none cursor-pointer"
+          >
+            <option value="">All Days</option>
+            {WEEK_DAYS.map((day) => (
+              <option key={day} value={day}>
+                {day}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="sm:col-span-2 lg:col-span-2">
+          <select
+            value={sortKey}
+            onChange={(e) => updateUrlParams({ sort: e.target.value, page: 1 })}
             aria-label="Sort doctors"
             className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none cursor-pointer"
           >
-            <option value="rating_desc">Sort: Top Rated</option>
+            <option value="rating_desc">Top Rated</option>
             <option value="fee_asc">Fee: Low to High</option>
             <option value="fee_desc">Fee: High to Low</option>
             <option value="exp_desc">Most Experienced</option>
@@ -163,17 +260,17 @@ export default function DoctorsBrowser() {
         </div>
       </div>
 
-      {/* Results summary & optional reset */}
+      {/* Results summary & reset */}
       {!loading && !error && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
           <p>
             Showing{" "}
             <span className="font-semibold text-foreground">
-              {paginatedDoctors.length}
+              {doctors.length}
             </span>{" "}
             of{" "}
             <span className="font-semibold text-foreground">
-              {filteredDoctors.length}
+              {pagination.total}
             </span>{" "}
             doctors
             {specialization !== "All" && (
@@ -221,7 +318,7 @@ export default function DoctorsBrowser() {
           </p>
           <button
             type="button"
-            onClick={retry}
+            onClick={loadDoctors}
             className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover cursor-pointer"
           >
             <FiRefreshCw className="h-4 w-4" />
@@ -231,14 +328,14 @@ export default function DoctorsBrowser() {
       )}
 
       {/* Empty state */}
-      {!loading && !error && filteredDoctors.length === 0 && (
+      {!loading && !error && doctors.length === 0 && (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-surface p-10 text-center">
           <FiSearch className="h-10 w-10 text-muted-foreground" />
           <h3 className="mt-3 text-lg font-bold text-foreground">
             No doctors found
           </h3>
           <p className="mt-1 max-w-md text-sm text-muted-foreground">
-            Try changing your search keyword or selecting another specialty.
+            Try changing your search keyword or selecting another filter.
           </p>
           <button
             type="button"
@@ -250,56 +347,53 @@ export default function DoctorsBrowser() {
         </div>
       )}
 
-      {/* Doctors grid: 1 col mobile -> 2 cols tablet -> 4 cols laptop+ */}
-      {!loading && !error && paginatedDoctors.length > 0 && (
+      {/* Doctors grid */}
+      {!loading && !error && doctors.length > 0 && (
         <>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {paginatedDoctors.map((doctor) => (
-              <DoctorCard key={doctor.id} doctor={doctor} />
+            {doctors.map((doctor) => (
+              <DoctorCard key={doctor.id || doctor._id} doctor={doctor} />
             ))}
           </div>
 
-          {/* Pagination bar */}
-          {totalPages > 1 && (
+          {pagination.totalPages > 1 && (
             <nav
               aria-label="Doctors pagination"
               className="flex flex-wrap items-center justify-center gap-2 pt-4"
             >
               <button
                 type="button"
-                disabled={safePage === 1}
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={pagination.page <= 1}
+                onClick={() => updateUrlParams({ page: pagination.page - 1 })}
                 className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
               >
                 <FiChevronLeft className="h-4 w-4" />
                 <span>Previous</span>
               </button>
 
-              {Array.from({ length: totalPages }).map((_, idx) => {
-                const page = idx + 1;
-                const isActive = page === safePage;
+              {Array.from({ length: pagination.totalPages }).map((_, idx) => {
+                const pageNum = idx + 1;
+                const isActive = pageNum === pagination.page;
                 return (
                   <button
-                    key={page}
+                    key={pageNum}
                     type="button"
-                    onClick={() => setCurrentPage(page)}
+                    onClick={() => updateUrlParams({ page: pageNum })}
                     className={`h-10 w-10 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
                       isActive
                         ? "bg-primary text-primary-foreground"
                         : "border border-border bg-surface text-foreground hover:border-primary"
                     }`}
                   >
-                    {page}
+                    {pageNum}
                   </button>
                 );
               })}
 
               <button
                 type="button"
-                disabled={safePage === totalPages}
-                onClick={() =>
-                  setCurrentPage((p) => Math.min(totalPages, p + 1))
-                }
+                disabled={pagination.page >= pagination.totalPages}
+                onClick={() => updateUrlParams({ page: pagination.page + 1 })}
                 className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
               >
                 <span>Next</span>

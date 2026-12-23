@@ -1,15 +1,72 @@
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { FiAlertCircle, FiArrowRight, FiRefreshCw } from "react-icons/fi";
-import { fetchDoctors } from "@/lib/api";
-import useAsyncData from "@/hooks/useAsyncData";
+import { fetchPublicDoctors } from "@/service/doctorService";
 import DoctorCard from "@/components/doctors/DoctorCard";
 
-// Displays top 8 featured doctors in a 4-column grid on laptop+ devices
+// Displays top 8 doctors from MongoDB in a 4-column grid on laptop+ devices
 export default function FeaturedDoctorsSection() {
-  const { data, loading, error, retry } = useAsyncData(fetchDoctors, "featured");
-  const doctors = data ? data.slice(0, 8) : [];
+  const [doctors, setDoctors] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadDoctors = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const data = await fetchPublicDoctors({
+        sortBy: "rating",
+        order: "desc",
+        page: 1,
+        limit: 8,
+      });
+      setDoctors(data?.doctors || []);
+    } catch (err) {
+      setError(
+        err?.response?.data?.message ||
+          "Failed to load featured doctors. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function fetchInitial() {
+      setLoading(true);
+      setError("");
+      try {
+        const data = await fetchPublicDoctors({
+          sortBy: "rating",
+          order: "desc",
+          page: 1,
+          limit: 8,
+        });
+        if (!active) return;
+        setDoctors(data?.doctors || []);
+      } catch (err) {
+        if (!active) return;
+        setError(
+          err?.response?.data?.message ||
+            "Failed to load featured doctors. Please try again."
+        );
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchInitial();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <section className="section-gap bg-background">
@@ -51,7 +108,7 @@ export default function FeaturedDoctorsSection() {
             <p className="mt-3 text-sm font-medium text-foreground">{error}</p>
             <button
               type="button"
-              onClick={retry}
+              onClick={loadDoctors}
               className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover cursor-pointer"
             >
               <FiRefreshCw className="h-4 w-4" />
@@ -60,11 +117,18 @@ export default function FeaturedDoctorsSection() {
           </div>
         )}
 
+        {/* Empty state */}
+        {!loading && !error && doctors.length === 0 && (
+          <div className="mt-8 rounded-2xl border border-border bg-surface p-8 text-center text-sm text-muted-foreground">
+            No doctors are available right now. Check back soon!
+          </div>
+        )}
+
         {/* Doctors grid: 1 col mobile -> 2 cols tablet -> 4 cols laptop+ */}
         {!loading && !error && doctors.length > 0 && (
           <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {doctors.map((doctor) => (
-              <DoctorCard key={doctor.id} doctor={doctor} />
+              <DoctorCard key={doctor.id || doctor._id} doctor={doctor} />
             ))}
           </div>
         )}
@@ -82,4 +146,3 @@ export default function FeaturedDoctorsSection() {
     </section>
   );
 }
-
