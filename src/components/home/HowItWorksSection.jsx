@@ -19,16 +19,16 @@ const STEPS = [
   },
   {
     step: "03",
-    title: "Pay Online with Stripe",
+    title: "Pay Securely Online",
     description:
-      "Complete payment securely through Stripe checkout with server-side verification.",
+      "Complete your consultation fee payment safely online and receive instant booking confirmation.",
     icon: FiCreditCard,
   },
   {
     step: "04",
-    title: "Get Confirmation",
+    title: "Visit Your Doctor",
     description:
-      "Track your appointment from Paid to Approved and Completed directly in your dashboard.",
+      "Track your appointment status from confirmation to completion right from your patient account.",
     icon: FaCheckCircle,
   },
 ];

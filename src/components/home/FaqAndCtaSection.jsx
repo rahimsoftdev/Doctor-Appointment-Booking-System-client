@@ -6,22 +6,22 @@ const FAQ_ITEMS = [
   {
     question: "How does MediCare prevent double booking?",
     answer:
-      "Once a time slot is booked and active (Pending, Paid, or Approved), it is locked for that doctor and date. Both the slot picker UI and the server validate availability before confirming any new appointment.",
+      "Once a time slot is reserved, it is automatically locked for that doctor and date so no two patients can book the same slot.",
   },
   {
-    question: "Do I need an account before booking a doctor?",
+    question: "Do I need an account before browsing doctors?",
     answer:
-      "You can browse all doctors, details, and available slots publicly without logging in. When you click Book & Pay, you will be redirected to Login and automatically returned to your selected doctor page.",
+      "You can browse all doctors, qualifications, fees, and available slots freely. Signing in is only required when you confirm and pay for your appointment.",
   },
   {
-    question: "How are online payments verified?",
+    question: "Are online consultation payments secure?",
     answer:
-      "Payments are processed through Stripe in sandbox mode and verified directly on the server before updating your booking status to Paid.",
+      "Yes. All online payments are processed securely through Stripe and verified before your appointment is confirmed.",
   },
   {
-    question: "What happens after I pay for an appointment?",
+    question: "What happens after I book and pay?",
     answer:
-      "Your appointment appears in your Patient Dashboard with payment status. The doctor reviews and approves the request, and updates it to Completed once your consultation finishes.",
+      "Your appointment appears in your patient account with payment status. Once the doctor confirms your slot, you will see your updated consultation status right away.",
   },
 ];
 
@@ -39,9 +39,8 @@ export default function FaqAndCtaSection() {
               Frequently Asked Questions
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Everything you need to know about booking time slots, Stripe
-              payments, and managing appointments across Patient, Doctor, and
-              Admin dashboards.
+              Everything you need to know about finding specialists, reserving
+              time slots, online payments, and managing your consultations.
             </p>
           </div>
           <div className="lg:col-span-7">
