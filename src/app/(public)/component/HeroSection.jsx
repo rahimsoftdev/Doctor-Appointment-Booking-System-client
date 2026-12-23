@@ -2,14 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
 
-// Simple Home banner with title, short description, one CTA button, and transparent doctor image
+// Simple Home banner with responsive positioning across mobile, tablet, laptop & desktop
 export default function HeroSection() {
   return (
-    <section className="border-b border-border bg-surface pt-10 pb-0 sm:pt-12 md:pt-15 lg:pt-20">
+    <section className="border-b border-border bg-surface pt-8 pb-0 sm:pt-10 lg:pt-8">
       <div className="app-container">
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
-          {/* Content column: below image on small devices, left side on laptop+ */}
-          <div className="order-2 pb-10 text-center sm:pb-12 md:pb-15 lg:order-1 lg:col-span-7 lg:pb-20 lg:text-left">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* Content column: below image on mobile/tablet, vertically centered left on laptop+ */}
+          <div className="order-2 pb-10 text-center sm:pb-12 md:pb-14 lg:order-1 lg:col-span-7 lg:self-center lg:py-14 lg:text-left">
             <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl lg:text-5xl">
               Book Your Doctor Appointment{" "}
               <span className="text-primary">Easily & Securely</span>
@@ -31,14 +31,14 @@ export default function HeroSection() {
             </div>
           </div>
 
-          {/* Image column: top on small devices, right side flush with bottom on laptop+ */}
-          <div className="order-1 flex justify-center lg:order-2 lg:col-span-5 lg:justify-end">
-            <div className="relative w-full max-w-[280px] sm:max-w-[330px] lg:max-w-[380px]">
+          {/* Image column: top centered on mobile/tablet, bottom-right flush on laptop+ */}
+          <div className="order-1 flex justify-center lg:order-2 lg:col-span-5 lg:self-end lg:justify-end">
+            <div className="relative w-full max-w-[240px] sm:max-w-[290px] lg:max-w-[340px] xl:max-w-[380px]">
               <Image
                 src="/images/hero-doctor.png"
                 alt="Verified medical doctor portrait"
-                width={436}
-                height={570}
+                width={1130}
+                height={1501}
                 priority
                 className="block h-auto w-full object-contain"
               />
