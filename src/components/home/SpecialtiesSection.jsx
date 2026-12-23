@@ -3,7 +3,7 @@ import { SPECIALTIES } from "@/lib/specialties";
 
 export default function SpecialtiesSection() {
   return (
-    <section className="section-gap">
+    <section className="section-gap border-y border-border bg-surface">
       <div className="app-container">
         <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:items-end sm:text-left">
           <div>
@@ -30,7 +30,7 @@ export default function SpecialtiesSection() {
               <Link
                 key={item.name}
                 href={`/doctors?specialization=${encodeURIComponent(item.name)}`}
-                className="group flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-sm sm:p-5"
+                className="group flex items-center gap-4 rounded-2xl border border-border bg-background p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-sm sm:p-5"
               >
                 <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                   <Icon className="h-5 w-5" />

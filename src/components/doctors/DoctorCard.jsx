@@ -5,7 +5,7 @@ import { FiCalendar, FiEye } from "react-icons/fi";
 // Clean minimal doctor card: image, name, designation, View & Book Now buttons
 export default function DoctorCard({ doctor }) {
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md">
       {/* Doctor photo */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-muted">
         <Image
@@ -31,7 +31,7 @@ export default function DoctorCard({ doctor }) {
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Link
             href={`/doctors/${doctor.id}`}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 py-2 text-xs font-semibold whitespace-nowrap text-foreground transition-colors hover:border-primary hover:text-primary xl:text-sm"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-2.5 py-2 text-xs font-semibold whitespace-nowrap text-foreground transition-colors hover:border-primary hover:text-primary xl:text-sm"
           >
             <FiEye className="h-3.5 w-3.5 shrink-0" />
             <span>View</span>

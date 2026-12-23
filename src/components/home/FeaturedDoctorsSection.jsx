@@ -12,7 +12,7 @@ export default function FeaturedDoctorsSection() {
   const doctors = data ? data.slice(0, 8) : [];
 
   return (
-    <section className="section-gap border-y border-border bg-surface">
+    <section className="section-gap bg-background">
       <div className="app-container">
         <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:items-end sm:text-left">
           <div>
@@ -46,7 +46,7 @@ export default function FeaturedDoctorsSection() {
 
         {/* Error state with retry */}
         {!loading && error && (
-          <div className="mt-8 flex flex-col items-center justify-center rounded-2xl border border-border bg-background p-8 text-center">
+          <div className="mt-8 flex flex-col items-center justify-center rounded-2xl border border-border bg-surface p-8 text-center">
             <FiAlertCircle className="h-10 w-10 text-red-500" />
             <p className="mt-3 text-sm font-medium text-foreground">{error}</p>
             <button
