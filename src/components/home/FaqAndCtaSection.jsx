@@ -31,7 +31,7 @@ export default function FaqAndCtaSection() {
       <div className="app-container space-y-14">
         {/* FAQ block */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-5">
+          <div className="text-center lg:col-span-5 lg:text-left">
             <p className="text-xs font-semibold uppercase tracking-wider text-secondary sm:text-sm">
               Common Questions
             </p>
@@ -50,7 +50,7 @@ export default function FaqAndCtaSection() {
         </div>
 
         {/* Bottom CTA banner */}
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-primary px-6 py-8 text-primary-foreground sm:px-10 sm:py-10 lg:flex-row lg:items-center">
+        <div className="flex flex-col items-center justify-between gap-6 rounded-3xl bg-primary px-6 py-8 text-center text-primary-foreground sm:px-10 sm:py-10 lg:flex-row lg:items-center lg:text-left">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-bold sm:text-3xl">
               Ready to Book Your Appointment?
@@ -60,7 +60,7 @@ export default function FaqAndCtaSection() {
               to manage your consultations effortlessly.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
             <Link
               href="/doctors"
               className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 transition-opacity hover:opacity-90"

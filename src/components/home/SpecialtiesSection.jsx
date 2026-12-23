@@ -5,7 +5,7 @@ export default function SpecialtiesSection() {
   return (
     <section className="section-gap">
       <div className="app-container">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:items-end sm:text-left">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-secondary sm:text-sm">
               Departments

@@ -11,14 +11,14 @@ export default function DoctorsPage() {
   return (
     <section className="py-8 sm:py-10 lg:py-12">
       <div className="app-container space-y-6">
-        <div>
+        <div className="text-center sm:text-left">
           <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
             Verified Specialists
           </p>
           <h1 className="mt-1 text-2xl font-extrabold text-foreground sm:text-3xl">
             Find Your Doctor
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+          <p className="mx-auto mt-1.5 max-w-2xl text-sm text-muted-foreground sm:mx-0">
             Search by name or filter across all 8 medical specialties to book
             your consultation smoothly.
           </p>
