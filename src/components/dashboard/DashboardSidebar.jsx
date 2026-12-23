@@ -12,6 +12,7 @@ import {
   FiHome,
   FiLogOut,
   FiUser,
+  FiUserCheck,
   FiUserPlus,
   FiX,
 } from "react-icons/fi";
@@ -38,7 +39,14 @@ const ROLE_NAV_LINKS = {
     },
   ],
   doctor: [{ label: "Overview", href: "/dashboard/doctor", icon: FiHome }],
-  admin: [{ label: "Overview", href: "/dashboard/admin", icon: FiHome }],
+  admin: [
+    { label: "Overview", href: "/dashboard/admin", icon: FiHome },
+    {
+      label: "Doctor Applications",
+      href: "/dashboard/admin/applications",
+      icon: FiUserCheck,
+    },
+  ],
 };
 
 function subscribeSidebarState(callback) {
