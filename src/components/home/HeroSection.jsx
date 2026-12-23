@@ -8,8 +8,8 @@ export default function HeroSection() {
     <section className="border-b border-border bg-surface pt-10 pb-0 sm:pt-12 md:pt-15 lg:pt-20">
       <div className="app-container">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
-          {/* Left column: Title, short description, and single button */}
-          <div className="text-center lg:col-span-7 lg:pb-20 lg:text-left">
+          {/* Content column: below image on small devices, left side on laptop+ */}
+          <div className="order-2 pb-10 text-center sm:pb-12 md:pb-15 lg:order-1 lg:col-span-7 lg:pb-20 lg:text-left">
             <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl lg:text-5xl">
               Book Your Doctor Appointment{" "}
               <span className="text-primary">Easily & Securely</span>
@@ -31,8 +31,8 @@ export default function HeroSection() {
             </div>
           </div>
 
-          {/* Right column: Tightly cropped transparent doctor photo flush with banner bottom */}
-          <div className="flex justify-center lg:col-span-5 lg:justify-end">
+          {/* Image column: top on small devices, right side flush with bottom on laptop+ */}
+          <div className="order-1 flex justify-center lg:order-2 lg:col-span-5 lg:justify-end">
             <div className="relative w-full max-w-[280px] sm:max-w-[330px] lg:max-w-[380px]">
               <Image
                 src="/images/hero-doctor.png"
