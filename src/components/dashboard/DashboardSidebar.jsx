@@ -87,9 +87,8 @@ function SidebarContent({
     <>
       {/* Header: Brand logo + collapse/close button */}
       <div
-        className={`flex h-16 items-center border-b border-border px-3.5 ${
-          collapsed ? "justify-center gap-1" : "justify-between"
-        }`}
+        className={`flex h-16 items-center border-b border-border px-3.5 ${collapsed ? "justify-center gap-1" : "justify-between"
+          }`}
       >
         <Link
           href="/"
@@ -132,13 +131,11 @@ function SidebarContent({
                   onClick={onItemClick}
                   title={collapsed ? item.label : undefined}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center rounded-xl py-2.5 text-sm font-medium transition-colors ${
-                    collapsed ? "justify-center px-2.5" : "gap-3 px-3.5"
-                  } ${
-                    active
+                  className={`flex items-center rounded-xl py-2.5 text-sm font-medium transition-colors ${collapsed ? "justify-center px-2.5" : "gap-3 px-3.5"
+                    } ${active
                       ? "bg-primary-soft text-primary font-semibold"
                       : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
-                  }`}
+                    }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
                   {!collapsed && <span className="truncate">{item.label}</span>}
@@ -153,9 +150,8 @@ function SidebarContent({
       <div className="space-y-2.5 border-t border-border p-3">
         {showThemeRow && (
           <div
-            className={`flex items-center ${
-              collapsed ? "justify-center" : "justify-between px-1"
-            }`}
+            className={`flex items-center ${collapsed ? "justify-center" : "justify-between px-1"
+              }`}
           >
             {!collapsed && (
               <span className="text-xs font-medium text-muted-foreground">
@@ -167,9 +163,8 @@ function SidebarContent({
         )}
 
         <div
-          className={`flex items-center rounded-2xl border border-border bg-background p-2.5 ${
-            collapsed ? "justify-center" : "gap-3"
-          }`}
+          className={`flex items-center rounded-2xl border border-border bg-background p-2.5 ${collapsed ? "justify-center" : "gap-3"
+            }`}
         >
           {user?.image ? (
             <Image
@@ -199,17 +194,15 @@ function SidebarContent({
         </div>
 
         <div
-          className={`flex gap-2 ${
-            collapsed ? "flex-col items-center" : "items-center"
-          }`}
+          className={`flex gap-2 ${collapsed ? "flex-col items-center" : "items-center"
+            }`}
         >
           <Link
             href="/"
             title="Back to Home"
             onClick={onItemClick}
-            className={`inline-flex items-center justify-center rounded-xl border border-border bg-background py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary ${
-              collapsed ? "h-9 w-9 px-0" : "flex-1 gap-1.5 px-3"
-            }`}
+            className={`inline-flex items-center justify-center rounded-xl border border-border bg-background py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary ${collapsed ? "h-9 w-9 px-0" : "flex-1 gap-1.5 px-3"
+              }`}
           >
             <FiHome className="h-3.5 w-3.5 shrink-0" />
             {!collapsed && <span>Home</span>}
@@ -220,9 +213,8 @@ function SidebarContent({
             onClick={onLogout}
             disabled={isLoggingOut}
             title="Logout"
-            className={`inline-flex items-center justify-center rounded-xl border border-border bg-background py-2 text-xs font-semibold text-foreground transition-colors hover:border-red-500/50 hover:text-red-500 disabled:opacity-60 cursor-pointer ${
-              collapsed ? "h-9 w-9 px-0" : "flex-1 gap-1.5 px-3"
-            }`}
+            className={`inline-flex items-center justify-center rounded-xl border border-border bg-background py-2 text-xs font-semibold text-foreground transition-colors hover:border-red-500/50 hover:text-red-500 disabled:opacity-60 cursor-pointer ${collapsed ? "h-9 w-9 px-0" : "flex-1 gap-1.5 px-3"
+              }`}
           >
             <FiLogOut className="h-3.5 w-3.5 shrink-0" />
             {!collapsed && <span>{isLoggingOut ? "Wait..." : "Logout"}</span>}
@@ -325,9 +317,8 @@ export default function DashboardSidebar({ isMobileOpen, onCloseMobile }) {
       {/* Desktop Collapsible Sidebar */}
       <aside
         aria-label="Dashboard sidebar"
-        className={`hidden shrink-0 flex-col border-r border-border bg-surface transition-[width] duration-200 lg:sticky lg:top-0 lg:flex lg:h-screen ${
-          isCollapsed ? "w-20" : "w-64"
-        }`}
+        className={`hidden shrink-0 flex-col border-r border-border bg-surface transition-[width] duration-200 lg:sticky lg:top-0 lg:flex lg:h-screen ${isCollapsed ? "w-20" : "w-64"
+          }`}
       >
         <SidebarContent
           collapsed={isCollapsed}
