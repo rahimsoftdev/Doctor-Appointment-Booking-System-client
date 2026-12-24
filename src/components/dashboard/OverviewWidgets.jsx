@@ -1,6 +1,7 @@
 "use client";
 
 import { FiAlertCircle, FiRefreshCw } from "react-icons/fi";
+import { DashboardContentSkeleton } from "@/components/dashboard/DashboardSkeleton";
 
 const STATUS_BADGE_CLASSES = {
   Pending:
@@ -63,28 +64,8 @@ export function OverviewStatusBadge({ status }) {
   );
 }
 
-export function OverviewLoadingSkeleton({ cardCount = 4 }) {
-  return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="h-28 animate-pulse rounded-3xl border border-border bg-surface-muted" />
-      <div
-        className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${
-          cardCount >= 6 ? "xl:grid-cols-3" : "xl:grid-cols-4"
-        }`}
-      >
-        {Array.from({ length: cardCount }).map((_, idx) => (
-          <div
-            key={idx}
-            className="h-32 animate-pulse rounded-2xl border border-border bg-surface-muted"
-          />
-        ))}
-      </div>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="h-80 animate-pulse rounded-3xl border border-border bg-surface-muted lg:col-span-7" />
-        <div className="h-80 animate-pulse rounded-3xl border border-border bg-surface-muted lg:col-span-5" />
-      </div>
-    </div>
-  );
+export function OverviewLoadingSkeleton() {
+  return <DashboardContentSkeleton />;
 }
 
 export function OverviewErrorCard({ message, onRetry }) {

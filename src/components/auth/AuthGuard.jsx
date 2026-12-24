@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import DashboardSkeleton from "@/components/dashboard/DashboardSkeleton";
 import { useAuth } from "@/context/AuthContext";
 import { ROLE_DASHBOARD_MAP, getDashboardPath } from "@/lib/auth";
 
@@ -31,22 +32,7 @@ export default function AuthGuard({ allowedRoles, children }) {
   }, [isAuthLoading, user, isRoleAllowed, pathname, router]);
 
   if (isAuthLoading || !user || !isRoleAllowed) {
-    return (
-      <section className="py-16">
-        <div className="app-container">
-          <div
-            role="status"
-            aria-live="polite"
-            className="mx-auto flex min-h-[320px] max-w-3xl flex-col items-center justify-center rounded-3xl border border-border bg-surface p-8 text-center shadow-sm"
-          >
-            <div className="h-9 w-9 animate-spin rounded-full border-3 border-primary border-t-transparent" />
-            <p className="mt-4 text-sm font-medium text-muted-foreground">
-              Loading...
-            </p>
-          </div>
-        </div>
-      </section>
-    );
+    return <DashboardSkeleton withShell={!allowedRoles} />;
   }
 
   return children;
