@@ -19,7 +19,7 @@ const nextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
     ],
   },
-  // Proxy Better Auth routes through Next.js so Google OAuth uses frontend origin
+  // Proxy Better Auth & API v1 routes through Next.js so cookies stay first-party on frontend origin
   async rewrites() {
     const backendUrl =
       process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -27,6 +27,10 @@ const nextConfig = {
       {
         source: "/api/auth/:path*",
         destination: `${backendUrl}/api/auth/:path*`,
+      },
+      {
+        source: "/api/v1/:path*",
+        destination: `${backendUrl}/api/v1/:path*`,
       },
     ];
   },

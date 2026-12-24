@@ -1,8 +1,11 @@
 import axios from "axios";
 
-// Shared Axios instance for Express backend with httpOnly JWT cookies enabled
+// Shared Axios instance: uses same-origin Next.js proxy in browser so httpOnly cookies stay first-party
 const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000",
+  baseURL:
+    typeof window !== "undefined"
+      ? ""
+      : process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000",
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
