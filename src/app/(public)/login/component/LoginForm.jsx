@@ -7,15 +7,43 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import {
   FiCheckCircle,
+  FiChevronDown,
   FiEye,
   FiEyeOff,
   FiLock,
   FiMail,
+  FiShield,
+  FiUser,
+  FiUserCheck,
 } from "react-icons/fi";
 import { loginAccount, syncGoogleJwtToken } from "@/lib/api";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
 import { useAuth } from "@/context/AuthContext";
 import { getDashboardPath, getSafeRedirectTarget } from "@/lib/auth";
+
+const DEMO_ACCOUNTS = [
+  {
+    role: "doctor",
+    label: "As a Doctor",
+    email: "doctor123@gmail.com",
+    password: "doctor123",
+    icon: FiUserCheck,
+  },
+  {
+    role: "admin",
+    label: "As Admin",
+    email: "admin123@gmail.com",
+    password: "admin123",
+    icon: FiShield,
+  },
+  {
+    role: "patient",
+    label: "As a Patient",
+    email: "patient123@gmail.com",
+    password: "patient123",
+    icon: FiUser,
+  },
+];
 
 // Simple split Login page: image on left (desktop only), clean form on right
 export default function LoginForm() {
@@ -28,6 +56,8 @@ export default function LoginForm() {
   const oauthErrorDesc = searchParams.get("error_description");
 
   const [showPassword, setShowPassword] = useState(false);
+  const [showDemoMenu, setShowDemoMenu] = useState(false);
+  const [demoLoadingRole, setDemoLoadingRole] = useState("");
   const [serverError, setServerError] = useState(() =>
     oauthError
       ? `Google sign-in failed (${oauthErrorDesc || oauthError}). Please try again.`
@@ -37,6 +67,7 @@ export default function LoginForm() {
 
   const {
     register,
+    setValue,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm({
@@ -87,15 +118,15 @@ export default function LoginForm() {
     };
   }, [isGoogleSuccess, redirectTarget, router, setUser]);
 
-  // Handle Email & Password login submission
-  const onSubmit = async (values) => {
+  // Shared login handler used by both regular form submission and Demo Login
+  const performCredentialsLogin = async (email, password) => {
     setServerError("");
     setSuccessMessage("");
 
     try {
       const data = await loginAccount({
-        email: values.email.trim(),
-        password: values.password,
+        email: email.trim(),
+        password,
       });
 
       const loggedInUser = data?.user || null;
@@ -113,6 +144,23 @@ export default function LoginForm() {
         err?.response?.data?.message ||
           "Invalid email or password. Please try again."
       );
+    }
+  };
+
+  // Handle Email & Password login submission
+  const onSubmit = async (values) => {
+    await performCredentialsLogin(values.email, values.password);
+  };
+
+  // Handle 1-click Demo Login for Doctor, Admin, or Patient
+  const handleDemoLogin = async (account) => {
+    setValue("email", account.email, { shouldValidate: true });
+    setValue("password", account.password, { shouldValidate: true });
+    setDemoLoadingRole(account.role);
+    try {
+      await performCredentialsLogin(account.email, account.password);
+    } finally {
+      setDemoLoadingRole("");
     }
   };
 
@@ -285,6 +333,53 @@ export default function LoginForm() {
             redirectTarget={redirectTarget}
             onError={setServerError}
           />
+
+          {/* Demo Login toggle + 3 role quick-login options */}
+          <div className="mt-3">
+            <button
+              type="button"
+              onClick={() => setShowDemoMenu((prev) => !prev)}
+              disabled={isSubmitting || Boolean(demoLoadingRole)}
+              aria-expanded={showDemoMenu}
+              className="flex w-full items-center justify-between rounded-xl border border-border bg-surface-muted/70 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary disabled:opacity-60 cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2">
+                <FiUserCheck className="h-4 w-4 text-secondary" />
+                <span>Demo Login</span>
+              </span>
+              <FiChevronDown
+                className={`h-4 w-4 transition-transform ${
+                  showDemoMenu ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {showDemoMenu && (
+              <div className="mt-2.5 grid grid-cols-1 gap-2 rounded-2xl border border-border bg-background p-2.5 sm:grid-cols-3">
+                {DEMO_ACCOUNTS.map((account) => {
+                  const Icon = account.icon;
+                  const isLoadingThis = demoLoadingRole === account.role;
+                  return (
+                    <button
+                      key={account.role}
+                      type="button"
+                      disabled={isSubmitting || Boolean(demoLoadingRole)}
+                      onClick={() => handleDemoLogin(account)}
+                      className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border bg-surface px-3 py-2.5 text-center transition-colors hover:border-primary hover:bg-primary-soft/50 hover:text-primary disabled:opacity-60 cursor-pointer"
+                    >
+                      <Icon className="h-4 w-4 text-primary" />
+                      <span className="text-xs font-bold text-foreground">
+                        {isLoadingThis ? "Signing in..." : account.label}
+                      </span>
+                      <span className="max-w-full truncate text-[10px] text-muted-foreground">
+                        {account.email}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
             Don&apos;t have an account?{" "}
