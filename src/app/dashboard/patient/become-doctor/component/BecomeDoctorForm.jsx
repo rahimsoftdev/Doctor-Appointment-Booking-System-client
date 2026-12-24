@@ -64,11 +64,10 @@ const becomeDoctorSchema = z.object({
 });
 
 function inputClass(hasError) {
-  return `w-full rounded-xl border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:outline-none ${
-    hasError
+  return `w-full rounded-xl border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:outline-none ${hasError
       ? "border-red-500 focus:border-red-500"
       : "border-border focus:border-primary"
-  }`;
+    }`;
 }
 
 // Simple, user-friendly Become a Doctor form powered by React Hook Form + Zod
@@ -145,8 +144,8 @@ export default function BecomeDoctorForm({ specialties = [] }) {
       const firstValidationError = err?.response?.data?.errors?.[0]?.message;
       setServerError(
         firstValidationError ||
-          err?.response?.data?.message ||
-          "Could not submit application. Please try again."
+        err?.response?.data?.message ||
+        "Could not submit application. Please try again."
       );
     }
   };
